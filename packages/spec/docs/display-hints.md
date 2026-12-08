@@ -184,7 +184,9 @@ computeSheet evaluates `hidden`, `showWhen`, `members`, `sectionBy` and `sortBy`
   tags on the sheet (computed ones included), and the character's fields and copies.
 - **A field is shown** when its hint isn't `hidden`, its `showWhen` holds, and it is in no
   fields group (it shows in "Other") or in at least one shown group. A field in a hidden group
-  and a shown one shows in the shown one only.
+  and a shown one shows in the shown one only. "Other" is for homebrew: in a pack with fields
+  groups, `pnpm validate` warns about a field that is in none, isn't `hidden` and is no other
+  field's companion ([Companions](#companions)).
 - **An actions group's members** are the listed actions its `where` matches, in list order;
   **a content group's**, the activations or applied entries its query matches, sorted by
   section, then `sortBy`, then instance order ([Sections and order](#sections-and-order)). A

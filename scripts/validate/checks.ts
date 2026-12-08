@@ -559,6 +559,7 @@ export class PackChecker {
       );
     }
     for (const [type, { def, at: file }] of rules.typeHints) this.typeHints(type, def, file);
+    if (!this.homebrew) this.ungroupedFields(rules.fields);
 
     for (const { file, doc } of pack.content) {
       this.contentOwner = doc.id ?? doc.override;
@@ -1522,6 +1523,57 @@ export class PackChecker {
           this.report.error(file, `${where}: a query over "${def.query.type}" matches no content`);
         else this.query(def.query, file, where);
       }
+    }
+  }
+
+  /**
+   * In a pack whose sheet has fields groups, warns about each of its fields an app would show in
+   * "Other": not `hidden`, in no group by
+   * its hints, matched by no fields group's `members` query, and no other field's companion
+   * (shown in that field's tile). A query that reads more than the field's written tags counts as
+   * a match.
+   */
+  private ungroupedFields(fields: Map<string, { def: FieldDef; at: string }>): void {
+    const groups = this.scope.flatMap((pid) =>
+      [...(this.ruleset.rules.get(pid)?.groups.values() ?? [])].filter(
+        ({ def }) => (def.kind ?? 'fields') === 'fields',
+      ),
+    );
+    // A pack with no fields groups doesn't lay out its fields: all of them are "Other".
+    if (groups.length === 0) return;
+    const queries = groups.flatMap(({ def }) => (def.members ? [def.members.where] : []));
+    const companions = new Set(
+      this.scope.flatMap((pid) =>
+        [...(this.ruleset.rules.get(pid)?.fieldHints.values() ?? [])].flatMap(({ def }) =>
+          def.hidden === true
+            ? []
+            : (def.with ?? []).flatMap(
+                (c) => this.ruleset.field(c.field, this.ruleset.scope(pid))?.qid ?? [],
+              ),
+        ),
+      ),
+    );
+    for (const [id, { def, at: file }] of fields) {
+      const field = this.ruleset.field(id, this.scope);
+      const hints = field ? this.fieldHintsOf(field.qid) : undefined;
+      if (!field || hints?.hidden === true || (hints?.groups ?? []).length > 0) continue;
+      if (companions.has(field.qid)) continue;
+      const tags = def.tags ?? [];
+      const matched = queries.some((where) => {
+        if (where === undefined || !tags.every((t) => typeof t === 'string')) return true;
+        const tree = formulaTree(where);
+        if (!tree.ok) return true;
+        const result = evaluate(tree.value, {
+          field: () => undefined,
+          roots: { item: { id: field.qid, type: def.type, tags: tags as string[] } },
+        });
+        return !result.ok || (result.value.kind === 'bool' && result.value.value);
+      });
+      if (!matched)
+        this.report.warn(
+          file,
+          `field ${id}: in no display group and not hidden, so it shows in "Other"`,
+        );
     }
   }
 

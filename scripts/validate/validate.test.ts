@@ -38,6 +38,14 @@ describe('pnpm validate', () => {
     // A first run parses every pack file: seconds, more on a busy machine.
   }, 90_000);
 
+  it('puts every field of the repository packs in a display group, or hides it', () => {
+    const { reporter } = validateRepo(repoRoot);
+    const ungrouped = reporter.warnings
+      .filter((w) => w.message.includes('in no display group'))
+      .map((w) => `${w.file}: ${w.message}`);
+    expect(ungrouped).toEqual([]);
+  }, 90_000);
+
   describe('on a broken pack', () => {
     const { reporter } = validateRepo(broken, {
       packs: `${broken}/packs`,

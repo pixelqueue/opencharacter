@@ -150,4 +150,27 @@ describe('pnpm validate on params effects, computed action tags and a use with a
     expect(warned(validate({ 'rules/extra.yaml': step('') }))).toHaveLength(1);
     expect(warned(validate({ 'rules/extra.yaml': step('repeat: { max: 1 }') }))).toEqual([]);
   });
+
+  it('warns about a field in no display group once the pack has a fields group', () => {
+    const layout = [
+      'tags: [stat]',
+      'fields:',
+      '  listed: { type: integer, input: true }',
+      '  tagged: { type: integer, input: true, tags: [stat] }',
+      '  companion: { type: integer, input: true }',
+      '  secret: { type: integer, input: true }',
+      'display:',
+      '  groups: [{ id: stats, members: { type: field, where: "\'stat\' in item.tags" } }]',
+      '  fields:',
+      '    listed: { groups: [stats], with: [{ field: companion, as: detail }] }',
+      '    secret: { hidden: true }',
+    ].join('\n');
+    const ungrouped = validate({ 'rules/extra.yaml': layout }).warnings.filter((m) =>
+      m.includes('in no display group'),
+    );
+    expect(ungrouped).toEqual([
+      'field stamina: in no display group and not hidden, so it shows in "Other"',
+      'field drama: in no display group and not hidden, so it shows in "Other"',
+    ]);
+  });
 });
