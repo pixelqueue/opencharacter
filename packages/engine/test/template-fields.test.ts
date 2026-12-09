@@ -112,4 +112,19 @@ describe('template fields', () => {
     );
     expect(attack?.total).toBe(14);
   });
+
+  it('go with each offered copy in a paused choice’s needs.copies', () => {
+    const result = startAction(
+      ruleset,
+      character,
+      { action: { id: 'test-pack:shoot', entry: 'bow-1' }, policy: { choices: 'pause' } },
+      diceFrom([]),
+    );
+    if (!('status' in result) || result.status !== 'paused') throw new Error('not paused');
+    expect(result.needs.options).toEqual(['arrows', 'keen-arrows']);
+    expect(result.needs.copies).toEqual({
+      arrows: { item: 'test-pack:gear.arrow' },
+      'keen-arrows': { item: 'test-pack:gear.arrow', templates: ['test-pack:keen'] },
+    });
+  });
 });

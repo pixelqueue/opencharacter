@@ -1,0 +1,12 @@
+# The draw's die picks among the copies the run added; the pause names them as a choice would.
+status: paused
+needs:
+  step: polish
+  action: test-add-items:find-and-polish
+  kind: dice
+  dice: [{ count: 1, sides: 2 }]
+  draw: { among: [gems-ruby-1, gems-ruby-2] }
+  copies:
+    gems-ruby-1: { item: test-add-items:gems.ruby, name: Heart of the Mountain }
+    gems-ruby-2: { item: test-add-items:gems.ruby }
+log: []

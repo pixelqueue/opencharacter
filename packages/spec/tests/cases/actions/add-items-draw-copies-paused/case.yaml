@@ -1,0 +1,9 @@
+description: 'A random draw over copies the run added pauses for its die with each copy in needs.copies'
+specVersion: 0.1.0
+call: startAction
+packs:
+  - path: ../../../packs/test-add-items
+input:
+  action: { id: test-add-items:find-and-polish }
+  params: { random: true }
+  policy: { dice: pause }

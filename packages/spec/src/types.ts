@@ -1912,6 +1912,18 @@ export type ActionNeed = {
     /** How many picks the choice has so far, on the proposed sheet, this step's earlier picks included. An app shows "pick 2 of 6" from `picked`, `min` and `max`. */
     picked?: number;
   };
+  /** Choice steps over copies, and their random draws: each offered copy by instance ID, as the run has it so far (a copy added earlier in the run included, which the paused `state` doesn't hold), so the app names it with no character: `name`, else the item's name with each template applied. */
+  copies?: Record<
+    string,
+    {
+      /** The copy's item, qualified. */
+      item: QualifiedId;
+      /** The copy's templates in order, saved then kept; absent when none. */
+      templates?: QualifiedId[];
+      /** The copy's name from its state (`nameFrom`), as computeSheet's `copyNames`; absent when it has none. */
+      name?: string;
+    }
+  >;
   /** Allocation steps: what may be allocated. The app answers with `amounts`, a map of field ID to amount (fields left out get nothing). */
   allocate?: {
     /** The offered fields in order: the qualified ID, the computed value before the step, the input value before the step and, for a budget step, the most the field can take (the smaller of its `max` less its input value and the step's `limit`) and each amount's cost. */

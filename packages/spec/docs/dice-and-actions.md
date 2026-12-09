@@ -1290,7 +1290,8 @@ A choice step's `options` come from one source:
   built on it.
   Each option is a qualified content ID, named by the item's name.
 - **The character's copies**, `{ copies: { type, where? } }`: inventory then features.
-  Each option is an instance ID, named by the copy's item name.
+  Each option is an instance ID, named by the copy's item name. A pause carries each offered
+  copy in `needs.copies`, so a copy an earlier step added is named too.
 - **Values**, `{ values, where? }`: plain values, strings or numbers, as a value choice's
   ([content.md](content.md#value-choices)). `values` is a list written out, or `{ formula }`
   giving a list, evaluated before each pick with the action's roots, so it can read `item`,

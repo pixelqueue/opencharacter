@@ -259,6 +259,8 @@ export interface Need {
   content?: string;
   /** Choice steps over pending choices: the choice being asked. */
   choice?: PendingChoice;
+  /** Choice steps over copies, and their random draws: each offered copy by instance ID. */
+  copies?: Record<string, NeedCopy>;
   allocate?: AllocateNeed;
   /** Handoffs: who runs which action with which params. */
   participant?: ParticipantRef;
@@ -268,6 +270,15 @@ export interface Need {
     /** The participants a handoff passes on, by role: IDs. */
     participants?: Record<string, string[]>;
   };
+}
+
+/** A copy a choice step over copies offers, as the proposed sheet has it, for naming. */
+export interface NeedCopy {
+  item: string;
+  /** Its templates, saved then kept; absent when none. */
+  templates?: string[];
+  /** Its name from state (`nameFrom`), when non-empty. */
+  name?: string;
 }
 
 /** A pending choice a choice step asks; a pause also gives its pick bounds and picks so far. */
@@ -3134,7 +3145,7 @@ function draw(
   path: string,
   tags: string[],
   among: string[],
-  named: Pick<Need, 'choice' | 'content'> = {},
+  named: Pick<Need, 'choice' | 'content' | 'copies'> = {},
 ): number {
   if (among.length <= 1) return 0;
   const sides = among.length;
@@ -3270,6 +3281,8 @@ interface Candidate {
   value?: string | number;
   option?: StepOption;
   added?: { instance: EffectInstance; value: OptionValue };
+  /** A copy source's candidate: the copy, for the pause to name it. */
+  copy?: NeedCopy;
 }
 
 /** The action's own item and copy, and the current step's `{ id, tags }`. */
@@ -3440,10 +3453,19 @@ function offeredOptions(
         (x) => x.entry?.id === entry.id && (x.kind === 'feature' || x.kind === 'inventory'),
       );
       if (!a?.item || a.item.type !== query.type) continue;
+      const self = a.roots.self as Record<string, unknown>;
+      const templates = sheet.templatesOf(entry);
+      const key = a.item.nameFrom ?? ruleset.contentTypes[a.item.type]?.nameFrom;
+      const name = key === undefined ? undefined : self?.[key];
       all.push({
         id: entry.id,
         item: a.roots.item as Record<string, unknown>,
-        self: a.roots.self as Record<string, unknown>,
+        self,
+        copy: {
+          item: a.item.qid,
+          ...(templates.length > 0 ? { templates: [...templates] } : {}),
+          ...(typeof name === 'string' && name.trim() !== '' ? { name } : {}),
+        },
       });
     }
   }
@@ -3543,7 +3565,7 @@ function choiceStep(ctx: Ctx, given: Frame, step: Step, path: string): void {
     repeat?.min !== undefined ? integer(evaluate(ctx, frame, repeat.min), 'repeat.min') : 0;
   // Values are named by the content the action runs for first.
   const content = valueSource(step) ? frame.activation?.item?.qid : undefined;
-  const named = content !== undefined ? { content } : {};
+  const valueNamed = content !== undefined ? { content } : {};
   const counts = new Map<string, number>();
   const picks: string[] = [];
   // A repeated value step lists its picked values too, a number staying a number.
@@ -3561,6 +3583,10 @@ function choiceStep(ctx: Ctx, given: Frame, step: Step, path: string): void {
     const own = offeredOptions(ctx, frame, step, counts, action);
     const candidates = [...own, ...addedOptions(ctx, frame, tags, counts, action)];
     if (candidates.length === 0) break;
+    // Copies are named from the proposed sheet, which the paused state doesn't hold.
+    const copies = own.filter((c) => c.copy).map((c) => [c.id, c.copy as NeedCopy] as const);
+    const named =
+      copies.length > 0 ? { ...valueNamed, copies: Object.fromEntries(copies) } : valueNamed;
     const options = candidates.map((c) => c.id);
     if (repeat && picks.length >= min) options.push(DONE);
     // Added options are never recommended, only drawn among by a random step.

@@ -1,0 +1,12 @@
+# The paused state's character has no gems yet; the copies come from the proposed sheet. The
+# first copy's label names it; the second has none, so it carries only its item.
+status: paused
+needs:
+  step: polish
+  action: test-add-items:find-and-polish
+  kind: choice
+  options: [gems-ruby-1, gems-ruby-2]
+  copies:
+    gems-ruby-1: { item: test-add-items:gems.ruby, name: Heart of the Mountain }
+    gems-ruby-2: { item: test-add-items:gems.ruby }
+log: []

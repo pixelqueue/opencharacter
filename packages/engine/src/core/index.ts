@@ -20,6 +20,7 @@ export type {
   DiceFunction,
   LogEntry,
   Need,
+  NeedCopy,
   Policy,
   RollItem,
 } from './actions.ts';
