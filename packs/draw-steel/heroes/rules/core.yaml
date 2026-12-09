@@ -45,6 +45,9 @@ fields:
   # True for heroes; a pack whose creatures aren't heroes sets it false, which hides the hero-only
   # parts of the sheet.
   sheet.hero: { type: boolean, formula: 'true' }
+  # True for a creature; a sheet that isn't one (the party's, the Director's) sets it false, which
+  # hides a creature's parts of the sheet and keeps it from being winded, dying or dead.
+  sheet.creature: { type: boolean, formula: 'true' }
   # The side the creature fights on: the heroes' or the Director's. An effect sets it for a
   # creature on the other side (a summoned ally, a turncoat); a pack adds sides to the enum and
   # to the `side` family.

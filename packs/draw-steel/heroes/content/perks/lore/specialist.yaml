@@ -12,6 +12,7 @@ choices:
       where: item.group == 'lore'
     eligible: item.id in skills.known
     recommend: filterList(skills.known, itemField(x, 'group') == 'lore')[0]
+    activate: false
 effects:
   # A double edge on tests made to recall lore with the skill: whether a test recalls lore is a
   # parameter of the test.

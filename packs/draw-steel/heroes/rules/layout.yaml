@@ -1,35 +1,41 @@
 display:
   groups:
-    - { id: summary, priority: 0, visibility: primary }
+    - { id: summary, priority: 0, visibility: primary, showWhen: sheet.creature }
     - id: characteristics
       priority: 0
+      showWhen: sheet.creature
       members: { type: field, where: "'characteristic' in item.tags" }
-    - { id: stamina, priority: 0 }
+    - { id: stamina, priority: 0, showWhen: sheet.creature }
     - { id: resources, priority: 1, showWhen: sheet.hero }
-    - { id: movement, priority: 1 }
+    - { id: movement, priority: 1, showWhen: sheet.creature }
     - { id: potency, priority: 2, showWhen: sheet.hero }
-    - { id: defenses, priority: 2 }
+    - { id: defenses, priority: 2, showWhen: sheet.creature }
     - id: conditions
       kind: content
       priority: 0
+      showWhen: sheet.creature
       members: { type: condition, from: applied }
     - id: effects
       kind: content
       priority: 1
+      showWhen: sheet.creature
       members: { type: effect, from: applied }
     - id: abilities
       kind: content
       priority: 1
+      showWhen: sheet.creature
       members: { type: ability }
       sectionBy: item.usage
     # Using abilities, by the action each takes (use-ability carries the ability's usage tag).
     - id: main-actions
       kind: actions
       priority: 1
+      showWhen: sheet.creature
       members: { type: action, where: "'usage.main-action' in item.tags" }
     - id: maneuvers
       kind: actions
       priority: 1
+      showWhen: sheet.creature
       members:
         {
           type: action,
@@ -38,6 +44,7 @@ display:
     - id: triggered-actions
       kind: actions
       priority: 1
+      showWhen: sheet.creature
       members:
         {
           type: action,
@@ -46,6 +53,7 @@ display:
     - id: ability-actions
       kind: actions
       priority: 1
+      showWhen: sheet.creature
       members:
         type: action
         where: >-
@@ -54,6 +62,7 @@ display:
     - id: combat
       kind: actions
       priority: 2
+      showWhen: sheet.creature
       members:
         {
           type: action,
@@ -63,6 +72,7 @@ display:
     - id: tests
       kind: actions
       priority: 2
+      showWhen: sheet.creature
       members: { type: action, where: "'power-roll.test' in item.tags" }
     - id: downtime
       kind: actions
@@ -137,31 +147,40 @@ display:
     - id: treasures
       kind: content
       priority: 2
+      showWhen: sheet.creature
       members: { type: consumable }
     - id: trinkets
       kind: content
       priority: 2
+      showWhen: sheet.creature
       members: { type: trinket }
     - id: leveled-treasures
       kind: content
       priority: 2
+      showWhen: sheet.creature
       members: { type: leveledTreasure }
     - id: artifacts
       kind: content
       priority: 2
+      showWhen: sheet.creature
       members: { type: artifact }
 
   fields:
     level: { groups: [summary], priority: 0, visibility: primary, showWhen: sheet.hero }
     echelon: { groups: [summary], priority: 1, showWhen: sheet.hero }
     sheet.hero: { hidden: true }
+    sheet.creature: { hidden: true }
     side: { hidden: true }
 
     'characteristics.{characteristic}.score':
       format: signed
       rolls: [{ action: test, params: { characteristic: '{characteristic}' } }]
     'characteristics.{characteristic}.base':
-      { groups: [characteristics], priority: 2, visibility: background, format: signed }
+      groups: [characteristics]
+      priority: 2
+      visibility: background
+      format: signed
+      showWhen: sheet.hero
     'characteristics.{characteristic}.primary': { hidden: true }
     'characteristics.{characteristic}.extra4': { hidden: true }
     'characteristics.{characteristic}.extra10': { hidden: true }
@@ -222,8 +241,8 @@ display:
     heroic.turnGain:
       { groups: [resources], priority: 3, format: dice, showWhen: heroic.kind != 'none' }
     heroic.turnBonus: { hidden: true }
-    surges.current: { groups: [summary, resources], priority: 1 }
-    victories: { groups: [summary, resources], priority: 1 }
+    surges.current: { groups: [summary, resources], priority: 1, showWhen: sheet.hero }
+    victories: { groups: [summary, resources], priority: 1, showWhen: sheet.hero }
     xp.current: { groups: [resources], priority: 2, with: [{ field: xp.nextLevel, as: max }] }
     xp.nextLevel: { groups: [resources], priority: 4, visibility: background, showWhen: sheet.hero }
     xp.levelUp: { hidden: true }

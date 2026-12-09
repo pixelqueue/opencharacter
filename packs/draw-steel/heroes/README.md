@@ -190,7 +190,8 @@ computeSheet(ruleset, made.character).values['draw-steel-heroes:stamina.max']?.v
   enemies' power rolls), Blessing of Secrets (a double edge to hide and sneak) and Swarm of
   Spirits (allies resist potencies as if 1 higher, +1 on saving throws).
 - **Hero tokens:** a party sheet (the `party` creation start) holds the pool; heroes link it and
-  spend from it (surges, a failed saving throw, a test reroll, Stamina).
+  spend from it (surges, a failed saving throw, a test reroll, Stamina). The party sheet shows
+  the pool and its actions only, and its headline reads "Party, 4 hero tokens".
 - **Kits:** the 21 kits and the 4 stormwight kits (with their animal forms' sizes); with two kits
   (Field Arsenal) one bonus of each kind counts, one kit's damage bonus across all three tiers.
 - **Ancestries, culture, careers, perks, complications, titles, treasures:** every trait, aspect,
@@ -240,6 +241,13 @@ random draws, and every ability shares the `use-ability` action.
 - **Sides:** `side` is `heroes` for a hero and `director` for a creature whose pack sets
   `sheet.hero` false; an effect sets it for one that changes sides, and an add-on adds sides
   (`extendEnums`).
+- **Sheets that aren't creatures:** a sheet's item sets `sheet.creature` false (the party's, the
+  Director's in the monsters pack). The sheet then shows none of a creature's groups (summary,
+  characteristics, Stamina, movement, defenses, conditions, effects, abilities and their actions,
+  tests, treasures) and is never winded, dying or dead; it uses no abilities and takes no
+  respite. Hero resources (Surges, Victories, starting characteristics) show on a hero's sheet
+  only. `encounter` tags the combat actions that run the encounter rather than a creature's turn
+  (start combat, start a round, end combat).
 - **Edges and banes against a creature:** an effect on the creature adds to these fields, and
   every ability used against it counts them (`power-target`), with the others: they add up, and
   the power roll caps and cancels them.

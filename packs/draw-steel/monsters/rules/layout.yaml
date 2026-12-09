@@ -11,15 +11,34 @@ display:
       priority: 3
       showWhen: sheet.monster
       members: { type: monster }
-    - { id: director, priority: 0, visibility: primary, showWhen: sheet.director }
+    # The Director's sheet isn't a creature (`sheet.creature`): it shows Malice, the combat it
+    # tracks and its Malice features and actions.
+    - id: director
+      priority: 0
+      visibility: primary
+      showWhen: sheet.director
+      members: { type: field, where: "'combat' in item.tags" }
+    - id: director-combat
+      kind: actions
+      priority: 1
+      showWhen: sheet.director
+      members: { type: action, where: "'encounter' in item.tags" }
     - id: malice-features
       kind: content
       priority: 1
       showWhen: sheet.director
       members: { type: malice }
+    # The Director's sheet item: bookkeeping, shown when editing.
+    - id: director-sheet
+      kind: content
+      priority: 3
+      visibility: background
+      showWhen: sheet.director
+      members: { type: director }
     - id: malice-actions
       kind: actions
       priority: 1
+      showWhen: sheet.creature || sheet.director
       members: { type: action, where: "'malice' in item.tags || 'free-strike' in item.tags" }
 
   fields:
