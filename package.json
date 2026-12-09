@@ -7,7 +7,7 @@
   "scripts": {
     "lint": "oxlint --deny-warnings && oxfmt --check",
     "format": "oxfmt",
-    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p apps/web-editor/tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p apps/web-editor/tsconfig.json && tsc -p apps/website/tsconfig.json",
     "test": "vitest run",
     "validate": "tsx --conditions=@opencharacter/source scripts/validate/cli.ts",
     "types": "tsx --conditions=@opencharacter/source scripts/types/cli.ts",
