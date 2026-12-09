@@ -1,8 +1,10 @@
 name: Website
 
-# Manual only: pushing to main must not publish the site.
+# Started by hand, or by release.yml after a release that published packages, so the site
+# matches npm. A push to main alone never publishes the site.
 on:
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read

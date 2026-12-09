@@ -371,3 +371,116 @@ mobile-starlight-toc .toggle,
 .sl-markdown-content .ocf-section-head > .sl-link-button {
   margin: 0;
 }
+
+/* The browser tools (src/pages/tools/): a form in steps. Buttons take the link buttons' colors,
+   at body size; fields and the drop box take the site's 2px borders. */
+.ocf-tool label {
+  display: block;
+  margin-top: 1rem;
+  font-weight: 700;
+  color: var(--sl-color-white);
+}
+.ocf-tool :is(textarea, select, input[type='file']) {
+  display: block;
+  margin-top: 0.5rem;
+  font: inherit;
+  color: var(--sl-color-white);
+}
+.ocf-tool :is(textarea, select) {
+  width: 100%;
+  padding: 0.5rem;
+  border: 2px solid var(--sl-color-gray-4);
+  border-radius: 0.5rem;
+  background: var(--sl-color-black);
+}
+.ocf-tool select {
+  width: auto;
+  margin-top: 0;
+}
+.ocf-tool .ocf-drop {
+  padding: 0.25rem 1rem 0.75rem;
+  border: 2px dashed var(--sl-color-gray-4);
+  border-radius: 0.5rem;
+}
+.ocf-tool .ocf-drop[data-over] {
+  border-color: var(--sl-color-accent);
+  border-style: solid;
+}
+.ocf-tool .ocf-drop label {
+  margin-top: 0.5rem;
+}
+.ocf-tool .ocf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.ocf-tool button {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--color-lime);
+  border-radius: 0.5rem;
+  background: var(--color-lime);
+  color: var(--color-dusk-950);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ocf-tool button:is(:hover, :focus-visible) {
+  background: var(--color-lime-dark);
+  border-color: var(--color-lime-dark);
+}
+.ocf-tool button.secondary {
+  background: var(--color-dusk-800);
+  border-color: var(--color-dusk-800);
+  color: var(--color-lightness);
+}
+.ocf-tool button.secondary:is(:hover, :focus-visible) {
+  background: var(--color-dusk-700);
+  border-color: var(--color-dusk-700);
+}
+.ocf-tool :is(button, select, textarea, input, pre, summary, h2):focus-visible {
+  outline: 2px solid var(--sl-color-accent-high);
+  outline-offset: 2px;
+}
+.ocf-tool button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.ocf-tool .ocf-tool-note {
+  color: var(--sl-color-gray-2);
+  font-size: var(--sl-text-sm);
+}
+.ocf-tool .ocf-message {
+  margin-top: 1.5rem;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--color-firebrick);
+  border-inline-start-width: 0.5rem;
+  border-radius: 0.5rem;
+}
+.ocf-tool .ocf-message-title {
+  font-weight: 700;
+  color: var(--sl-color-white);
+}
+.ocf-tool .ocf-progress {
+  padding: 0;
+  list-style: none;
+  color: var(--sl-color-gray-2);
+  font-size: var(--sl-text-sm);
+}
+.ocf-tool .ocf-progress [data-state='error'] {
+  color: var(--sl-color-white);
+  font-weight: 700;
+}
+.ocf-tool pre {
+  max-height: 30rem;
+  overflow: auto;
+}
+.ocf-tool section {
+  margin-top: 2.5rem;
+}
+/* Starlight spaces each block in content from the one before; in a row of buttons the gap does. */
+.sl-markdown-content .ocf-tool .ocf-actions > * {
+  margin: 0;
+}

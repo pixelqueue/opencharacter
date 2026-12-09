@@ -6,6 +6,10 @@ import { BASE, ORIGIN } from './site.ts';
 
 const base = BASE;
 
+// The tools (src/pages/tools/) bundle the engine and the wording helper from the workspace's
+// TypeScript sources, so the version a page runs is the one the site documents.
+const source = '@opencharacter/source';
+
 // In dev, send pages outside the base (/spec/) to the same path under it (/opencharacter/spec/).
 // Astro answers those with a 404 before any middleware runs, so this wraps the server's handler.
 /** @type {import('vite').Plugin} */
@@ -32,7 +36,11 @@ const redirectToBase = {
 export default defineConfig({
   site: ORIGIN,
   base,
-  vite: { plugins: base ? [redirectToBase] : [] },
+  vite: {
+    plugins: base ? [redirectToBase] : [],
+    resolve: { conditions: [source, 'module', 'browser', 'development|production'] },
+    ssr: { resolve: { conditions: [source, 'module', 'node', 'development|production'] } },
+  },
   integrations: [
     sitemap(),
     starlight({
@@ -71,9 +79,17 @@ export default defineConfig({
             'guides/changing-characters',
             'guides/building-characters',
             'guides/upgrading-characters',
+            'guides/upgrading-in-the-browser',
           ],
         },
         { label: 'Playing', items: ['guides/rolling-dice', 'guides/other-characters'] },
+        {
+          label: 'Tools',
+          items: [
+            { label: 'Overview', link: '/tools/' },
+            { label: 'Upgrade a character', link: '/tools/upgrade/' },
+          ],
+        },
         { label: 'Specification', items: [{ autogenerate: { directory: 'spec' } }] },
         {
           label: 'Project',

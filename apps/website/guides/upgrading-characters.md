@@ -149,4 +149,6 @@ preview what an update would do.
 
 ## Next
 
+- [Upgrading in the browser](upgrading-in-the-browser.md): the same call in a static web page,
+  and the site's [Upgrade a character](/tools/upgrade/) tool.
 - [Apps not written in JavaScript](other-languages.md).

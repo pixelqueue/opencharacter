@@ -34,6 +34,27 @@ To add a page, add the Markdown file in the repo and, for a new spec chapter, gu
 page, its place in `scripts/sync-docs.ts`. The guides for app developers and the glossary are
 written for the site itself, so they live here.
 
+## Tools
+
+The site's browser tools (`tools/`, in the sidebar's Tools group) are Astro pages in
+`src/pages/tools/`, written by hand, with their code in `src/tools/`. They run entirely in the
+visitor's browser: no server, and no character data leaves the page.
+
+- **The engine** (and `@opencharacter/text`) is bundled into the page from the workspace's
+  TypeScript sources, through the `@opencharacter/source` condition in `astro.config.mjs`. The
+  version a tool runs is the one the site documents, and the site deploys after each release.
+- **Packs** come from npm, any published version: `src/tools/packs.ts` lists a pack's versions
+  (the npm registry, or jsDelivr's listing when the registry can't answer) and fetches a
+  release's `dist/release.json` and text (`dist/i18n/<language>.json`) from jsDelivr. It fetches
+  only what it's asked for, keeps each request for the session, resolves dependencies a
+  character doesn't pin, and reports each request for a progress list. A new tool reuses it.
+- **Upgrade a character** (`upgrade.astro`, `src/tools/upgrade.ts` for the steps and
+  `upgrade-page.ts` for the page) runs the engine's `upgrade` call and words its report.
+
+`test/tools.test.ts` covers the loader and the upgrade flow with every request answered in the
+test (no network), and runs the [Upgrading in the browser](guides/upgrading-in-the-browser.md)
+guide's code. `tsconfig.json` here type-checks `src/tools` and `test` with the DOM types.
+
 ## Search and agents
 
 - **Descriptions.** Each synced page's meta description is its first paragraph of prose, cut to 160 characters (`describe` in `scripts/sync-docs.ts`).
@@ -63,10 +84,17 @@ color, which is blended so it meets WCAG AA contrast.
 
 ## Deploying
 
-`.github/workflows/pages.yml` builds the site and deploys it to GitHub Pages. It runs only when
-started by hand (Actions → Website → Run workflow), so pushing to `main` publishes nothing.
-It needs Pages enabled with **GitHub Actions** as the source (repository settings →
-Pages).
+`.github/workflows/pages.yml` builds the site and deploys it to GitHub Pages. It runs in two
+ways:
+
+- **After a release.** The release workflow (`release.yml`) calls it once a run has published
+  packages to npm, so the site always matches what's on npm. A push to `main` that publishes
+  nothing (a "Version Packages" pull request opened or updated) deploys nothing, so unreleased
+  work never goes live.
+- **By hand**: Actions → Website → Run workflow, to redeploy without a release.
+
+It needs Pages enabled with **GitHub Actions** as the source (repository settings → Pages). The
+`github-pages` environment only takes deployments from `main`; both ways run there.
 
 ## License
 
