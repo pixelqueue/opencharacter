@@ -12,6 +12,7 @@ choices:
       where: item.group == 'crafting'
     eligible: item.id in skills.known
     recommend: filterList(skills.known, itemField(x, 'group') == 'crafting')[0]
+    activate: false
 effects:
   # A tier 1 outcome on an easy or medium test with the skill is tier 2.
   - target: { rolls: [power-roll.test], band: value }
