@@ -465,7 +465,8 @@ changing its total ([effects.md](effects.md#roll-tallies)). Names are identifier
 merged across a pack's rules documents (a name declared twice is an error), and a pack may use
 its dependencies' tallies. A roll step exposes every visible tally as `steps.<id>.tallies.<name>`
 (0 when nothing added to it), and result bands see `roll.tallies.<name>`. Text:
-`tallies.<name>.name` (optional).
+`tallies.<name>.name`, and `tallies.<name>.part` for a tally behind a band set's roll item
+("edge" in "+2 (edge)"), both optional.
 
 ## Situational choices
 

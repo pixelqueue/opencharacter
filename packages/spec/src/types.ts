@@ -3120,7 +3120,7 @@ export type RulesDocument = {
   templateFields?: Record<string, ValueDecl>;
   settings?: Settings;
   situational?: SituationalChoice[];
-  /** Roll tallies: named integer counters on a roll that effects add to without changing its total. Roll steps expose them as `steps.<id>.tallies.<name>`, result bands as `roll.tallies.<name>`. Text: `tallies.<name>.name` (optional). */
+  /** Roll tallies: named integer counters on a roll that effects add to without changing its total. Roll steps expose them as `steps.<id>.tallies.<name>`, result bands as `roll.tallies.<name>`. Text: `tallies.<name>.name`, and `tallies.<name>.part` for a tally behind a band set's roll item (both optional). */
   rollTallies?: Name[];
   /** Named sets of result bands, e.g. FitD's 1–3 / 4–5 / 6 / critical. Bands are checked in order; the first whose `when` is true wins. Formulas see the roll as `roll` (`roll.total`, `roll.faces`, `roll.kept`) and the running action's `flags`, `params` and `steps` (provisional). A set is a list of bands, or `{ total?, value?, bands }`: `total` gives the roll's effective total, evaluated first; `value` is evaluated once per classification, before the bands, which read it as `roll.value`. */
   resultBands?: Record<

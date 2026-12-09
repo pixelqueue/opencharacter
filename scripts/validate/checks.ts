@@ -464,7 +464,8 @@ export class PackChecker {
       }
     }
 
-    for (const name of rules.tallies.keys()) this.optionalKeys.add(`tallies.${name}.name`);
+    for (const name of rules.tallies.keys())
+      for (const suffix of ['name', 'part']) this.optionalKeys.add(`tallies.${name}.${suffix}`);
 
     // A tag's text belongs to the pack that declares it.
     for (const tag of this.ruleset.declaredTags([this.packId])) {

@@ -958,6 +958,22 @@ describe('roll parts', () => {
   });
 });
 
+const power = (value: number, tallies: string[]) => ({
+  ...band(value, tallies),
+  source: { type: 'bandSet' as const, id: 'draw-steel-heroes:power' },
+});
+
+describe("Draw Steel's roll parts", () => {
+  const { text } = load('draw-steel/heroes');
+
+  it('names one edge or bane in the singular', () => {
+    expect(text.rollPart(power(2, ['edges']))).toBe('+2 (edge)');
+    expect(text.rollPart(power(-2, ['banes']))).toBe('-2 (bane)');
+    // Two edges and a bane: net one edge, read from both tallies.
+    expect(text.rollPart(power(2, ['edges', 'banes']))).toBe('+2 (edge and bane)');
+  });
+});
+
 describe('values named by the content an action runs for', () => {
   const spec = load('mothership/1e').spec;
   const text = createText({
