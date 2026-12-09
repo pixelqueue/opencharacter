@@ -1,14 +1,16 @@
 # The combat round. Each action has a tagged `changes` step that content adds to: a class's
 # per-turn flags reset on `turn.start`, the Talent's strain on `turn.end`, and so on.
+# `encounter` tags the actions that run the encounter, not a creature's turn: a sheet that isn't a
+# creature (the Director's) runs those too.
 fields:
-  combat.active: { type: boolean, input: true, default: false }
-  combat.round: { type: integer, input: true, default: 0, min: 0 }
+  combat.active: { type: boolean, input: true, default: false, tags: [combat] }
+  combat.round: { type: integer, input: true, default: 0, min: 0, tags: [combat] }
   # Heroic abilities used outside combat, which can't be used again until a respite.
   abilities.usedOutside: { type: set, of: ability, input: true, default: [] }
 
 actions:
   - id: start-combat
-    tags: [combat]
+    tags: [combat, encounter]
     available: '!combat.active'
     results: [started]
     steps:
@@ -24,7 +26,7 @@ actions:
       - { id: done, kind: outcome, result: "'started'" }
 
   - id: start-round
-    tags: [combat]
+    tags: [combat, encounter]
     available: combat.active
     results: [started]
     steps:
@@ -120,7 +122,7 @@ actions:
       - { id: done, kind: outcome, result: "'passed'" }
 
   - id: end-combat
-    tags: [combat]
+    tags: [combat, encounter]
     available: combat.active
     results: [ended]
     steps:
@@ -143,7 +145,7 @@ actions:
   # A respite: Stamina and Recoveries back, Victories turned into experience.
   - id: respite
     tags: [respite]
-    available: '!combat.active && !stamina.dead'
+    available: sheet.creature && !combat.active && !stamina.dead
     results: [rested]
     steps:
       - id: rest

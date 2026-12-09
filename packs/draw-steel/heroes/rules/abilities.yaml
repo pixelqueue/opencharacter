@@ -380,7 +380,8 @@ actions:
   - id: use-ability
     tags: [ability, { formula: "'usage.' + item.usage" }, { formula: item.tags }]
     available: >-
-      !stamina.dead && !(abilities.noTriggered && item.usage in ['triggered', 'free-triggered'])
+      sheet.creature && !stamina.dead
+        && !(abilities.noTriggered && item.usage in ['triggered', 'free-triggered'])
         && countList(item.tags, x in abilities.barred) == 0
         && (item.cost == 0 || item.id in abilities.free
         || (combat.active

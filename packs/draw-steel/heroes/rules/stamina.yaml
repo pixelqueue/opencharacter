@@ -19,12 +19,14 @@ fields:
     absorbedBy: [stamina.temp]
   stamina.temp: { type: integer, input: true, default: 0, min: 0 }
   stamina.winded: { type: integer, formula: floor(stamina.max / 2) }
-  stamina.isWinded: { type: boolean, formula: stamina.current <= stamina.winded }
+  # A sheet that isn't a creature (the party's) is never winded or dead.
+  stamina.isWinded: { type: boolean, formula: sheet.creature && stamina.current <= stamina.winded }
   # A hero at 0 Stamina or below is dying (and bleeding); a creature that isn't a hero dies at 0.
   stamina.dying: { type: boolean, formula: sheet.hero && stamina.current <= 0 && !stamina.dead }
   stamina.dead:
     type: boolean
-    formula: 'sheet.hero ? stamina.current <= -stamina.winded : stamina.current <= 0'
+    formula: >-
+      sheet.creature && (sheet.hero ? stamina.current <= -stamina.winded : stamina.current <= 0)
 
   # Recoveries: the class gives the number; spending one regains a third of maximum Stamina.
   recoveries.max: { type: integer, formula: 0 }

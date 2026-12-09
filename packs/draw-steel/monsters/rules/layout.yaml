@@ -20,6 +20,7 @@ display:
     - id: malice-actions
       kind: actions
       priority: 1
+      showWhen: sheet.creature || sheet.director
       members: { type: action, where: "'malice' in item.tags || 'free-strike' in item.tags" }
 
   fields:

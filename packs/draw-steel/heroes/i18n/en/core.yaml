@@ -1,8 +1,11 @@
 pack.name: Draw Steel Heroes
+# A hero's sheet: "Level 1 Human Fury (Berserker)"; the party's: "Party, 4 hero tokens".
 headline: >-
-  {has_type_class, select,
-    true {Level {field_level} {has_type_ancestry, select, true {{type_ancestry} } other {}}{type_class}{has_type_subclass, select, true { ({type_subclass})} other {}}}
-    other {{has_type_ancestry, select, true {{type_ancestry}} other {}}}}
+  {has_type_party, select,
+    true {Party, {field_heroTokens, plural, one {# hero token} other {# hero tokens}}}
+    other {{has_type_class, select,
+      true {Level {field_level} {has_type_ancestry, select, true {{type_ancestry} } other {}}{type_class}{has_type_subclass, select, true { ({type_subclass})} other {}}}
+      other {{has_type_ancestry, select, true {{type_ancestry}} other {}}}}}}
 creation.guided.name: Guided
 creation.guided.description: Make a hero step by step, with your class's Quick Build picks recommended.
 creation.random.name: Random
@@ -426,6 +429,9 @@ groups.treasures.label: Consumables
 groups.trinkets.label: Trinkets
 groups.leveled-treasures.label: Leveled treasures
 groups.artifacts.label: Artifacts
+groups.party.label: Party
+groups.party-actions.label: Party actions
+groups.party-sheet.label: Party sheet
 tags.kw.name: Keyword
 tags.kw.animal.name: Animal
 tags.kw.animapathy.name: Animapathy
@@ -523,6 +529,8 @@ tags.recovery.name: Recovery
 tags.level-up.name: Level up
 tags.creation.name: Creation
 tags.resource.name: Resource
+tags.party.name: Party
+tags.encounter.name: Encounter
 tags.move.name: Movement
 tags.move.burrow.name: Burrow
 tags.move.climb.name: Climb
