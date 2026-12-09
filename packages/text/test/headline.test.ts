@@ -252,4 +252,9 @@ describe('Draw Steel', () => {
       'Goblin Spinecleaver, Level 1 Minion Brute',
     );
   });
+
+  it('names the build-your-own culture apart from its group', () => {
+    const { text } = load('draw-steel/heroes');
+    expect(text.content('draw-steel-heroes:cultures.culture')).toBe('Custom culture');
+  });
 });
