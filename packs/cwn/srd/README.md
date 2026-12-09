@@ -34,9 +34,9 @@ const { ruleset } = loaded;
 // A random character: attributes rolled in order, the background's skills rolled, every other
 // pick drawn.
 const blank = {
-  specVersion: '0.4.0',
+  specVersion: '0.4.1',
   id: 'new-operator',
-  packs: [{ id: 'cwn-srd', version: '0.3.0' }],
+  packs: [{ id: 'cwn-srd', version: '0.3.1' }],
   creating: true,
 };
 const run = startAction(ruleset, blank, {

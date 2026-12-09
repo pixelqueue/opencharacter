@@ -1,5 +1,11 @@
 # @opencharacter/orc-sf-2e
 
+## 0.4.1
+
+### Patch Changes
+
+- fc09bfa: Ammunition and augmentations have display groups of their own beside weapons and armor, and an affliction applied to the character shows in an "Afflictions" group as in `orc-2e`, instead of an app's fallback section (#295).
+
 ## 0.4.0
 
 ### Minor Changes

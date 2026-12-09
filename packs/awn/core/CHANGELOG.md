@@ -1,5 +1,11 @@
 # @opencharacter/awn-core
 
+## 0.3.1
+
+### Patch Changes
+
+- fb52eed: `defense.laserSensitive` is hidden like the other mutation flags, instead of showing in no display group; the Light Sensitivity mutation it comes from still shows. Its unused field name is gone (#293).
+
 ## 0.3.0
 
 ### Minor Changes

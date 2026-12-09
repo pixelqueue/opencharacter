@@ -261,8 +261,8 @@ describe('Draw Steel', () => {
   });
 
   it('words the party sheet by its hero tokens, with or without the monsters pack', () => {
-    const heroes = [{ id: 'draw-steel-heroes', version: '0.1.1' }];
-    const both = [...heroes, { id: 'draw-steel-monsters', version: '0.1.0' }];
+    const heroes = [{ id: 'draw-steel-heroes', version: '0.2.0' }];
+    const both = [...heroes, { id: 'draw-steel-monsters', version: '0.1.1' }];
     const heroesOnly = headlines('draw-steel/heroes');
     expect(heroesOnly(party(4, heroes))).toBe('Party, 4 hero tokens');
     expect(heroesOnly(example('draw-steel-khorva'))).toBe('Level 1 Orc Fury (Berserker)');

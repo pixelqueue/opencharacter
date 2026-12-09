@@ -1,5 +1,46 @@
 # @opencharacter/packs
 
+## 0.7.0
+
+### Minor Changes
+
+- f754196: Add the `draw-steel-monsters` pack (Draw Steel: Monsters, published under the DRAW STEEL Creator License, an add-on to `draw-steel-heroes`) to the bundle.
+
+  The spec's conformance suite gains `draw-steel-monster-*` cases for the pack's patterns: edges against a creature, composite effects, the target's view, next-turn durations, per-tier and per-use damage types, forced movement without a roll, Malice features as abilities and either-or tests.
+
+### Patch Changes
+
+- Updated dependencies [fc09bfa]
+- Updated dependencies [fc09bfa]
+- Updated dependencies [fb52eed]
+- Updated dependencies [fc09bfa]
+- Updated dependencies [5a560a8]
+- Updated dependencies [418f1ea]
+- Updated dependencies [0c3b88e]
+- Updated dependencies [79781c3]
+- Updated dependencies [1aa5ab4]
+- Updated dependencies [2c91d57]
+- Updated dependencies [f399710]
+- Updated dependencies [fb52eed]
+- Updated dependencies [0c3b88e]
+- Updated dependencies [1aa5ab4]
+- Updated dependencies [f754196]
+- Updated dependencies [fb52eed]
+- Updated dependencies [fc09bfa]
+- Updated dependencies [fc09bfa]
+- Updated dependencies [fc09bfa]
+- Updated dependencies [fb52eed]
+  - @opencharacter/5e-srd-5.1@0.4.1
+  - @opencharacter/5e-srd-5.2@0.4.1
+  - @opencharacter/awn-core@0.3.1
+  - @opencharacter/cwn-srd@0.3.1
+  - @opencharacter/draw-steel-heroes@0.2.0
+  - @opencharacter/draw-steel-monsters@0.1.1
+  - @opencharacter/godbound-core@0.3.1
+  - @opencharacter/orc-2e@0.4.1
+  - @opencharacter/orc-sf-2e@0.4.1
+  - @opencharacter/swn-revised@0.3.1
+
 ## 0.6.0
 
 ### Minor Changes

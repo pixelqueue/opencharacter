@@ -1,5 +1,12 @@
 # @opencharacter/swn-revised
 
+## 0.3.1
+
+### Patch Changes
+
+- fc09bfa: An Adventurer's partial classes show in a "Partial classes" group under the class, and a kit held as a copy in a "Kits" group, instead of an app's fallback section (#295).
+- fb52eed: `psionics.cursedLuck` shows in the condition group while the character is under Cursed Luck, instead of in no display group (#293).
+
 ## 0.3.0
 
 ### Minor Changes
