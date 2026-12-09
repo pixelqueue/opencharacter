@@ -1,0 +1,31 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { BASE } from '../../../site.ts';
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Tools',
+    description:
+      'Tools for OCF characters that run in your browser: nothing is uploaded, and no account is needed.',
+    tableOfContents: false,
+    prev: false,
+    next: false,
+  }}
+>
+  <p>
+    Tools for OCF characters that run in your browser. Your files never leave it: the page loads
+    the engine with the site, and the packs a file needs from the npm registry's public mirror.
+  </p>
+  <ul>
+    <li>
+      <a href={`${BASE}/tools/upgrade/`}><strong>Upgrade a character</strong></a>: move a character
+      file to newer versions of its packs, see what changed, and download the result.
+    </li>
+  </ul>
+  <p>
+    To do the same in your own app, see <a href={`${BASE}/guides/upgrading-in-the-browser/`}
+      >Upgrading in the browser</a
+    >.
+  </p>
+</StarlightPage>

@@ -18,6 +18,7 @@ const SECTIONS: Record<string, { name: string; path: string }> = {
   guides: { name: 'Guides', path: 'guides/' },
   spec: { name: 'Specification', path: 'spec/' },
   project: { name: 'Project', path: 'project/glossary/' },
+  tools: { name: 'Tools', path: 'tools/' },
 };
 
 type Head = { tag: string; attrs?: Record<string, string | boolean | undefined>; content?: string };
@@ -106,8 +107,8 @@ export const onRequest = defineRouteMiddleware((context) => {
     return;
   }
 
-  // Written by scripts/agent-files.ts.
-  if (path) {
+  // Written by scripts/agent-files.ts. The tools (src/pages/tools/) are pages, not Markdown.
+  if (path && !path.startsWith('tools')) {
     head.push({
       tag: 'link',
       attrs: { rel: 'alternate', type: 'text/markdown', href: `${BASE}${path}.md` },

@@ -1,0 +1,99 @@
+---
+import { readFileSync } from 'node:fs';
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { parse } from 'yaml';
+import { BASE } from '../../../site.ts';
+
+// The spec's standard text (errors, rules issues) and the engine's version, read at build time:
+// the engine is bundled into the page from the workspace, so they match it.
+const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
+const specText = parse(read('../../../../../packages/spec/i18n/en.yaml')) as Record<string, string>;
+const engine = JSON.parse(read('../../../../../packages/engine/package.json')) as {
+  version: string;
+};
+const spec = JSON.parse(read('../../../../../packages/spec/package.json')) as { version: string };
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Upgrade a character',
+    description:
+      'Move an OCF character file to newer versions of its packs in your browser, see what changed, and download the result.',
+    tableOfContents: false,
+    prev: false,
+    next: false,
+  }}
+>
+  <div class="ocf-tool" id="ocf-upgrade">
+    <p>
+      Move a character file to newer versions of its packs and see what changed. Everything runs in
+      this page: the file stays on your device. The page fetches only the two releases of each
+      pinned pack it needs, the pinned one and the target, from the npm registry's public mirror
+      (<a href="https://www.jsdelivr.com/">jsDelivr</a>).
+    </p>
+    <p class="ocf-tool-note">
+      Engine <code>@opencharacter/engine</code>
+      {engine.version}, spec {spec.version}. Apps do the same with the engine's <code>upgrade</code> call:
+      see <a href={`${BASE}/guides/upgrading-in-the-browser/`}>Upgrading in the browser</a>.
+    </p>
+
+    <section aria-labelledby="ocf-upgrade-file">
+      <h2 id="ocf-upgrade-file">1. Choose a character file</h2>
+      <div class="ocf-drop" data-drop>
+        <label for="ocf-upgrade-input">Character file (JSON)</label>
+        <input id="ocf-upgrade-input" type="file" accept=".json,application/json" />
+        <p class="ocf-tool-note">Or drop the file anywhere in this box.</p>
+      </div>
+      <label for="ocf-upgrade-paste">Or paste its JSON</label>
+      <textarea id="ocf-upgrade-paste" rows="6" spellcheck="false" autocomplete="off"></textarea>
+      <div class="ocf-actions">
+        <button type="button" data-read>Read the pasted JSON</button>
+        <button type="button" class="secondary" data-example>Try an example</button>
+      </div>
+      <p class="ocf-tool-note">
+        The example is a 5E warlock saved with <code>5e-srd-5.1</code> 0.1.0 and spec 0.1.0.
+      </p>
+    </section>
+
+    <div data-message role="alert" class="ocf-message" hidden></div>
+
+    <section aria-labelledby="ocf-upgrade-pins" data-pins hidden>
+      <h2 id="ocf-upgrade-pins" tabindex="-1">2. Choose the versions</h2>
+      <p data-spec></p>
+      <table>
+        <caption class="sr-only">The packs the character pins</caption>
+        <thead>
+          <tr><th scope="col">Pack</th><th scope="col">Pinned</th><th scope="col">Upgrade to</th></tr>
+        </thead>
+        <tbody data-pin-rows></tbody>
+      </table>
+      <div class="ocf-actions">
+        <button type="button" data-run>Upgrade</button>
+      </div>
+      <div aria-live="polite">
+        <ul class="ocf-progress" data-progress></ul>
+      </div>
+    </section>
+
+    <section aria-labelledby="ocf-upgrade-report" data-report hidden>
+      <h2 id="ocf-upgrade-report" tabindex="-1">3. What changed</h2>
+      <div data-report-body></div>
+      <h3>The upgraded file</h3>
+      <div class="ocf-actions">
+        <button type="button" data-download>Download JSON</button>
+        <button type="button" class="secondary" data-copy>Copy JSON</button>
+        <span role="status" data-copied></span>
+      </div>
+      <details>
+        <summary>Show the upgraded JSON</summary>
+        <pre data-output tabindex="0"></pre>
+      </details>
+    </section>
+  </div>
+  <script type="application/json" id="ocf-spec-text" set:html={JSON.stringify(specText).replaceAll('<', '\\u003c')} />
+</StarlightPage>
+
+<script>
+  import { start } from '../../tools/upgrade-page.ts';
+  start();
+</script>
