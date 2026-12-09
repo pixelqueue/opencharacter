@@ -340,6 +340,10 @@ A Mothership stat check with advantage, paused for dice:
 - **Whole roll.** `text.roll(items)` words the same items with the flat ones summed after the
   dice, so the player sees what the total adds: a Mothership stat roll is "2d10 + 25", a check
   "1d20 - 1". `describeNeed` gives both, `dice` and `roll`.
+- **One part.** `text.rollPart(item)` words one item of a roll with its sign, for showing a
+  logged roll part by part: "2d10", "+2", "-1d4". A band set's item (the last of a log entry
+  whose band set changed the total) names the tallies behind it, `tallies.<name>.part` (else
+  `.name`) in the set's pack: "+2 (edge)" (`dice.part.*`).
 - **Rolled twice.** Pass a dice pause's `needs.repeat` too, `text.dice(needs.items,
   needs.repeat)`, for a whole roll made more than once: "2d6, rolled twice, keep the lower
   total" (`dice.repeat`). When only some items are rolled again (`repeat.items`), they are worded

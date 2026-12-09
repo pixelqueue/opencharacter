@@ -173,4 +173,33 @@ describe('pnpm validate on params effects, computed action tags and a use with a
       'field drama: in no display group and not hidden, so it shows in "Other"',
     ]);
   });
+
+  it('warns about a held content type no content group lists, once the pack has one', () => {
+    const layout = [
+      'contentTypes:',
+      '  rank: { grantOnly: true, copies: { max: 0 } }',
+      '  talent: { grantOnly: true, copies: { max: 0 } }',
+      'display:',
+      '  groups:',
+      '    - id: psionics',
+      '      kind: content',
+      `      members: { type: ability, where: "'kw.psionic' in item.tags" }`,
+      '    - { id: conditions, kind: content, members: { type: condition, from: applied } }',
+    ].join('\n');
+    const unlisted = validate({
+      'rules/extra.yaml': layout,
+      'content/features/gifted.yaml': [
+        'id: features.gifted',
+        'type: feature',
+        'choices: [{ id: talent, from: { type: talent } }]',
+      ].join('\n'),
+      'content/features/quick.yaml': 'id: features.quick\ntype: talent',
+      'content/features/novice.yaml': 'id: features.novice\ntype: rank',
+    }).warnings.filter((m) => m.includes('content display group'));
+    expect(unlisted).toEqual([
+      'content type ability: test-action-params:abilities.hurl-element in no content display group, so it shows in "Other"',
+      'content type feature: held by characters but in no content display group, so it shows in "Other"',
+      'content type talent: held by characters but in no content display group, so it shows in "Other"',
+    ]);
+  });
 });

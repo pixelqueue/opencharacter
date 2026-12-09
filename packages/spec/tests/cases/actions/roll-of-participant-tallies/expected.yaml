@@ -31,6 +31,14 @@ log:
     total: 17
     bounded: 15
     band: tier3
+    # The roll's items, then this step's own band set item: net one edge, read from both tallies.
+    items:
+      - { kind: dice, count: 2, sides: 10, value: 13 }
+      - { kind: flat, value: 2 }
+      - kind: flat
+        value: 2
+        source: { type: bandSet, id: test-power-rolls:power }
+        tallies: [edges, banes]
     tallies:
       - name: edges
         value: 2

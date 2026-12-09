@@ -1,6 +1,6 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
-import { CharacterChecker, PackChecker } from './checks.ts';
+import { CharacterChecker, PackChecker, unlistedContentTypes } from './checks.ts';
 import { checkEngineLoad } from './engine-load.ts';
 import {
   loadCharacter,
@@ -294,6 +294,11 @@ function run(
     checker.run();
     requiredKeys.set(id, checker.requiredKeys);
   }
+  unlistedContentTypes(
+    ruleset,
+    reporter,
+    packs.map((p) => p.manifest.id),
+  );
   checkEngineLoad(packs, ruleset, reporter);
 
   const characters: string[] = [];

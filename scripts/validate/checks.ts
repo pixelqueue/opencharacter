@@ -464,7 +464,8 @@ export class PackChecker {
       }
     }
 
-    for (const name of rules.tallies.keys()) this.optionalKeys.add(`tallies.${name}.name`);
+    for (const name of rules.tallies.keys())
+      for (const suffix of ['name', 'part']) this.optionalKeys.add(`tallies.${name}.${suffix}`);
 
     // A tag's text belongs to the pack that declares it.
     for (const tag of this.ruleset.declaredTags([this.packId])) {
@@ -514,8 +515,10 @@ export class PackChecker {
       immunityIds.add(def.id);
       this.immunities([def], file, 'rules', false);
     }
-    for (const { def, at: file } of rules.standardCopies)
+    for (const { def, at: file } of rules.standardCopies) {
       this.query(def, file, 'rules standardCopies');
+      this.holdType(def.type);
+    }
     this.standardOverLimit();
 
     for (const [id, { def, at: file }] of rules.groups) this.group(id, def, file);
@@ -1154,8 +1157,10 @@ export class PackChecker {
     this.offerable = undefined;
     this.grants(item.grants, file, '');
     this.immunities(item.immuneTo ?? [], file, owner);
-    for (const query of item.standardCopies ?? [])
+    for (const query of item.standardCopies ?? []) {
       this.query(query, file, `${owner}.standardCopies`);
+      this.holdType(query.type);
+    }
     for (const kept of item.keepsTemplates ?? []) {
       const template = this.ruleset.item(kept.template, this.scope);
       if (!template) this.report.error(file, `keepsTemplates: unknown item "${kept.template}"`);
@@ -1395,9 +1400,11 @@ export class PackChecker {
       }
       const from = choice.from;
       if ('items' in addition && 'items' in from) {
-        for (const ref of addition.items)
-          if (!this.ruleset.item(ref, this.scope))
-            this.report.error(file, `${label}: unknown option "${ref}"`);
+        for (const ref of addition.items) {
+          const option = this.ruleset.item(ref, this.scope);
+          if (!option) this.report.error(file, `${label}: unknown option "${ref}"`);
+          else if (choice.activate !== false) this.holdItem(option);
+        }
       } else if ('values' in addition && 'values' in from && Array.isArray(from.values)) {
         this.optionalPrefixes.add(`${key}.options.`);
       } else if ('options' in addition && 'options' in from) {
@@ -1597,8 +1604,24 @@ export class PackChecker {
     else if (def.members && kind !== 'actions') this.query(def.members, file, where);
   }
 
+  /** Notes that a character may hold content of the type (visible from this pack) as active. */
+  private holdType(name: string): void {
+    const type = this.ruleset.contentType(name, this.scope);
+    if (type) this.ruleset.held.add(type.qid);
+  }
+
+  /** Notes that a character may hold the item as active content. */
+  private holdItem(entry: ContentEntry): void {
+    const qid = typeQid(this.ruleset, entry);
+    if (qid) this.ruleset.held.add(qid);
+  }
+
   private grants(grants: readonly Grant[] | undefined, file: string, prefix: string): void {
     for (const grant of grants ?? []) {
+      // An applied grant's content is the target's, not the holder's.
+      const holds = grant.scope !== 'applied';
+      if (holds && typeof grant.item === 'object' && 'query' in grant.item)
+        this.holdType(grant.item.query.type);
       // A formula item names content per character: checked by the engine.
       if (typeof grant.item !== 'string') continue;
       const granted = this.ruleset.item(grant.item, this.scope);
@@ -1606,6 +1629,7 @@ export class PackChecker {
         this.report.error(file, `${prefix}grants unknown item "${grant.item}"`);
         continue;
       }
+      if (holds) this.holdItem(granted);
       if (grant.choices && grant.scope === 'applied')
         this.report.error(
           file,
@@ -2097,15 +2121,18 @@ export class PackChecker {
         );
       // A computed list's values aren't known here.
       if ('values' in from) this.optionalPrefixes.add(`${key}.options.`);
+      const activates = choice.activate !== false;
       if ('items' in from) {
         for (const ref of from.items) {
-          if (!this.ruleset.item(ref, this.scope))
-            this.report.error(file, `${where}: unknown option "${ref}"`);
+          const option = this.ruleset.item(ref, this.scope);
+          if (!option) this.report.error(file, `${where}: unknown option "${ref}"`);
+          else if (activates) this.holdItem(option);
         }
       } else if ('options' in from) {
         this.inlineOptions(from.options, file, key);
       } else if ('type' in from) {
         this.query(from, file, where);
+        if (activates) this.holdType(from.type);
       }
     }
   }
@@ -2930,6 +2957,84 @@ function balancedBraces(text: string): boolean {
     if (depth < 0) return false;
   }
   return depth === 0;
+}
+
+/** An item's content type, qualified; undefined when it names none the pack sees. */
+function typeQid(ruleset: Ruleset, entry: ContentEntry): string | undefined {
+  const name = ruleset.typeOf(entry);
+  return name === undefined ? undefined : ruleset.contentType(name, ruleset.scope(entry.pack))?.qid;
+}
+
+/**
+ * In a pack that sees content display groups, warns about each of its content types that a
+ * character can hold, but that no content display group the type's pack sees lists, so an app shows its items in "Other". A type is held
+ * when an app can add a copy of it (it isn't grant-only, or one of its items isn't; its
+ * `copies.max` isn't 0; and no `from: applied` group lays it out as applied entries), or when a
+ * pack's data grants an item of it, picks one in a choice that activates its picks, or makes it a
+ * standard copy. Any other type is only looked up (a field's or a step's options, a catalog). A
+ * group's `where` is tried on each item as written; one that reads more than the item counts.
+ */
+export function unlistedContentTypes(
+  ruleset: Ruleset,
+  report: Reporter,
+  packs: readonly string[],
+): void {
+  const items = new Map<string, ContentEntry[]>();
+  for (const entry of ruleset.content.values()) {
+    const qid = typeQid(ruleset, entry);
+    if (qid) items.set(qid, [...(items.get(qid) ?? []), entry]);
+  }
+  for (const pid of packs) {
+    const scope = ruleset.scope(pid);
+    const groups = scope.flatMap((gid) =>
+      [...(ruleset.rules.get(gid)?.groups.values() ?? [])].flatMap(({ def }) => {
+        const members = def.members;
+        if (def.kind !== 'content' || !members) return [];
+        const type = ruleset.contentType(members.type, ruleset.scope(gid))?.qid;
+        return type ? [{ type, where: members.where, applied: members.from === 'applied' }] : [];
+      }),
+    );
+    // A pack with no content groups doesn't lay out its content: all of it is "Other".
+    if (groups.length === 0) continue;
+    for (const [name, { def, at: file }] of ruleset.rules.get(pid)?.contentTypes ?? []) {
+      const qid = `${pid}:${name}`;
+      const own = items.get(qid) ?? [];
+      // A type the pack lays out as applied entries (conditions) isn't one an app adds copies of.
+      const addable =
+        def.copies?.max !== 0 &&
+        (def.grantOnly !== true || own.some((e) => e.item.grantOnly === false)) &&
+        !groups.some((g) => g.applied && g.type === qid);
+      if (!addable && !ruleset.held.has(qid)) continue;
+      const listing = groups.filter((g) => !g.applied && g.type === qid);
+      if (listing.length === 0) {
+        report.warn(
+          file,
+          `content type ${name}: held by characters but in no content display group, so it shows in "Other"`,
+        );
+        continue;
+      }
+      const missed = own.filter((entry) => !listing.some((g) => listedBy(g.where, entry, name)));
+      if (missed.length > 0)
+        report.warn(
+          file,
+          `content type ${name}: ${missed.map((e) => e.qid).join(', ')} in no content display group, so ${missed.length === 1 ? 'it shows' : 'they show'} in "Other"`,
+        );
+    }
+  }
+}
+
+/** Whether a content group's `where` matches the item as written (true when it can't tell). */
+function listedBy(where: Formula | undefined, entry: ContentEntry, type: string): boolean {
+  if (where === undefined) return true;
+  const tags = entry.item.tags ?? [];
+  if (!tags.every((t) => typeof t === 'string')) return true;
+  const tree = formulaTree(where);
+  if (!tree.ok) return true;
+  const result = evaluate(tree.value, {
+    field: () => undefined,
+    roots: { item: { ...entry.item.fields, id: entry.qid, type, tags } },
+  });
+  return !result.ok || (result.value.kind === 'bool' && result.value.value);
 }
 
 export class CharacterChecker {

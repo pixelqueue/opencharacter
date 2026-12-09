@@ -1,16 +1,23 @@
-# 7 + 4 + 2 = 13, and an edge: 15, tier 2.
+# 7 + 4 + 2 = 13, and an edge: 15, tier 2. The edge's 2 is the entry's last item, so the items
+# sum to the total.
 status: finished
 outcome:
   result: tier2
   data: { total: 15, bounded: 13, tier: 2 }
 log:
-  - {
-      step: roll,
-      kind: dice,
-      by: engine,
-      faces: [7, 4],
-      total: 15,
-      bounded: 13,
-      band: tier2,
-      bandValue: 2,
-    }
+  - step: roll
+    kind: dice
+    by: engine
+    faces: [7, 4]
+    total: 15
+    bounded: 13
+    band: tier2
+    bandValue: 2
+    items:
+      - { kind: dice, count: 2, sides: 10, value: 11 }
+      - { kind: flat, value: 2, source: { type: field, id: test-power-rolls:might } }
+      - kind: flat
+        value: 2
+        source: { type: bandSet, id: test-power-rolls:power }
+        tags: []
+        tallies: [edges]

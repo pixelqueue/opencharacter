@@ -45,7 +45,8 @@ A roll is a list of **roll items**. Each item is structured data, not a display 
 - `multiplied: false` marks an item added by an effect, or from a roll part, with `multiplied: false`, which `multiplyDice` and `multiply` left alone.
 - `factor` is the product of the `multiply` factors applied to the item, whose `value` is then the multiplied one.
 - `dropped`, `replaces` and `steppedFrom` record a field's keyed adds lost to a roll effect, the part a `set` replaced and a die's size before `stepDie` ([engine-actions.md](engine-actions.md#building-the-roll)); `sign` is -1 for subtracted dice and `zero` marks `dNz` dice.
-- `source.type` is one of `field`, `item`, `entry`, `template`, `effect`, `situational`, `rules`, `step` or `app`.
+- `source.type` is one of `field`, `item`, `entry`, `template`, `effect`, `situational`, `rules`, `step`, `app` or `bandSet`.
+- A roll's log entry whose band set's `total` changed the total ends with one more flat item, the difference, with source `{ type: bandSet, id }` (the set's qualified ID) and `tags: []`; its `tallies` lists the roll tallies that `total` reads whose value isn't 0 (`[edges]`). So the entry's items add up to its `total` ([engine-actions.md](engine-actions.md#the-log-and-replay)).
 - How a source got its value (proficiency is +2 because of level) is not part of the roll. An app that wants to explain it follows the field's breakdown.
 
 ## Actions

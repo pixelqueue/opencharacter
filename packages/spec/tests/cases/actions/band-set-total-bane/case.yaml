@@ -1,0 +1,8 @@
+description: "A band set's `total` that lowers the roll (a bane: -2) adds the difference to the log entry as its last item, sourced to the band set with the tally behind it, so the items sum to `total`"
+specVersion: 0.1.0
+call: startAction
+packs:
+  - path: ../../../packs/test-power-rolls
+input:
+  action: { id: test-power-rolls:test }
+  situational: { test-power-rolls:banes: 1 }
