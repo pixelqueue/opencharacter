@@ -923,6 +923,41 @@ describe('FitD crew factions', () => {
   });
 });
 
+const band = (value: number, tallies?: string[]) => ({
+  kind: 'flat' as const,
+  value,
+  source: { type: 'bandSet' as const, id: 'p:power' },
+  tags: [],
+  ...(tallies ? { tallies } : {}),
+});
+
+describe('roll parts', () => {
+  const spec = load('mothership/1e').spec;
+  const text = createText({
+    languages: ['en'],
+    packs: { en: { p: { 'tallies.edges.name': 'edge', 'tallies.banes.name': 'bane' } } },
+    spec: { en: spec },
+  });
+
+  it('words dice and flat items with their sign', () => {
+    const source = { type: 'rules' as const, id: 'p:test' };
+    expect(text.rollPart({ kind: 'dice', count: 2, sides: 10, source, tags: [] })).toBe('2d10');
+    expect(text.rollPart({ kind: 'dice', count: 1, sides: 4, sign: -1, source, tags: [] })).toBe(
+      '-1d4',
+    );
+    expect(text.rollPart({ kind: 'flat', value: 5, source, tags: [] })).toBe('+5');
+    expect(text.rollPart({ kind: 'flat', value: -2, source, tags: [] })).toBe('-2');
+  });
+
+  it("names a band set item's tallies", () => {
+    expect(text.rollPart(band(2, ['edges']))).toBe('+2 (edge)');
+    expect(text.rollPart(band(-2, ['banes']))).toBe('-2 (bane)');
+    expect(text.rollPart(band(2, ['edges', 'banes']))).toBe('+2 (edge and bane)');
+    expect(text.rollPart(band(2, ['autoTier1']))).toBe('+2 (autoTier1)');
+    expect(text.rollPart(band(2))).toBe('+2');
+  });
+});
+
 describe('values named by the content an action runs for', () => {
   const spec = load('mothership/1e').spec;
   const text = createText({
