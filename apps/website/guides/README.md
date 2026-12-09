@@ -119,6 +119,8 @@ Read them in order the first time.
   `listOptions`, level-ups and items.
 - **[Upgrading characters](upgrading-characters.md):** moving a character to a new pack version
   and showing what changed.
+- **[Upgrading in the browser](upgrading-in-the-browser.md):** upgrading client-side, with the
+  engine imported and the packs fetched from a CDN, and the site's own upgrade tool.
 
 ### Playing
 

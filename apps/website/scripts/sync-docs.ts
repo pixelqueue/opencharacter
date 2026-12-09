@@ -54,6 +54,7 @@ export const GUIDE_ORDER = [
   'changing-characters',
   'building-characters',
   'upgrading-characters',
+  'upgrading-in-the-browser',
   'rolling-dice',
   'other-characters',
 ];
