@@ -75,6 +75,11 @@ display:
       priority: 1
       members: { type: feature, where: "!('variant-rules' in item.tags)" }
       sortBy: item.level
+    - id: domains
+      kind: content
+      priority: 1
+      showWhen: hasChoice('domain')
+      members: { type: domain }
     - id: feats
       kind: content
       priority: 1
