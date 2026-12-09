@@ -193,7 +193,14 @@ computeSheet evaluates `hidden`, `showWhen`, `members`, `sectionBy` and `sortBy`
   member whose `sectionBy` fails, or gives neither a whole number nor a string, has no section
   and comes after the sections; one whose `sortBy` fails, or gives neither a number nor a string,
   comes after the sorted ones. An action or content item no group lists is "Other"; one only a
-  hidden group lists isn't shown.
+  hidden group lists isn't shown. In a pack that sees content groups, `pnpm validate` warns
+  about a content type a character can hold that no content group lists (one whose `where`
+  leaves some of its items out names them). A type is held when an app can add a copy of it
+  (it isn't grant-only or one of its items isn't, its `copies.max` isn't 0, and no `from: applied`
+  group lays it out as applied entries), or when content grants an item of it, picks one in a
+  choice that activates its picks, or makes it a standard copy. A type that is only looked up (a
+  step's options, an item field's IDs, a pick with `activate: false`) is the app's catalog and
+  needs no group.
 - **A state key is shown** when its state hint isn't `hidden` and its `showWhen` holds, seeing
   the copy or pick as `self` and its item as `item`.
 - **Failures:** a `showWhen` that fails to evaluate counts as true, so a broken hint never hides

@@ -10,6 +10,11 @@ export type ContentEntry = Entry<string>;
  */
 export class Ruleset extends PackSet<string> {
   readonly packs = new Map<string, LoadedPack>();
+  /**
+   * Content types (qualified) some pack grants or picks an item of, as active content: filled by
+   * the pack checks, read by `unlistedContentTypes`.
+   */
+  readonly held = new Set<string>();
 
   constructor(packs: LoadedPack[], report: Reporter) {
     super(

@@ -51,6 +51,11 @@ display:
       kind: content
       priority: 0
       members: { type: class }
+    - id: partial-classes
+      kind: content
+      priority: 0
+      showWhen: hasChoice('partialClass')
+      members: { type: partialClass }
     - id: background
       kind: content
       priority: 0
@@ -82,6 +87,11 @@ display:
       kind: content
       priority: 2
       members: { type: cyberware }
+    # A kit is a copy only while creation unpacks it; one added by hand shows here.
+    - id: kits
+      kind: content
+      priority: 2
+      members: { type: kit }
   types:
     class: { quantity: { hidden: true } }
     background: { quantity: { hidden: true } }

@@ -118,6 +118,16 @@ display:
       kind: content
       priority: 1
       members: { type: feature }
+    - id: invocations
+      kind: content
+      priority: 2
+      showWhen: hasChoice('invocation')
+      members: { type: invocation }
+    - id: metamagic
+      kind: content
+      priority: 2
+      showWhen: hasChoice('metamagic')
+      members: { type: metamagic }
     - id: traits
       kind: content
       priority: 2
@@ -146,6 +156,10 @@ display:
       kind: content
       priority: 1
       members: { type: magicItem }
+    - id: stored-spells
+      kind: content
+      priority: 1
+      members: { type: storedSpell }
     - id: gear
       kind: content
       priority: 2
