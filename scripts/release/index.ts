@@ -1,8 +1,9 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, relative } from 'node:path';
+import { basename, dirname, join, relative } from 'node:path';
 import semver from 'semver';
+import { parse } from 'yaml';
 import {
   buildRelease,
   checkRelease,
@@ -10,7 +11,7 @@ import {
   type ReleaseDependencies,
 } from '../../packages/engine/src/index.ts';
 import type { BuiltPack } from '../build/index.ts';
-import { loadPack, SchemaValidator } from '../validate/load.ts';
+import { loadPack, SchemaValidator, visibleFamilies, YamlCache } from '../validate/load.ts';
 import { Reporter } from '../validate/report.ts';
 import { specNeed, type SpecRelease } from './spec-minimum.ts';
 
@@ -232,12 +233,16 @@ export function publishedInRangeFromGit(root: string): PublishedInRange {
   };
 }
 
-/** The release published under a git tag, built from the pack's source at that tag. */
+/**
+ * The release published under a git tag, built from the pack's source at that tag. The pack's
+ * dependencies come out of the same tag, since its rules expand their families.
+ */
 export function releaseAt(root: string, tag: string, packDir: string): PackRelease {
   const tmp = mkdtempSync(join(tmpdir(), 'ocf-release-'));
   try {
     const rel = relative(root, packDir);
-    const archive = execFileSync('git', ['archive', '--format=tar', tag, rel], {
+    const dirs = packDirsAt(root, tag, rel);
+    const archive = execFileSync('git', ['archive', '--format=tar', tag, ...dirs], {
       cwd: root,
       maxBuffer: 1 << 30,
     });
@@ -248,10 +253,67 @@ export function releaseAt(root: string, tag: string, packDir: string): PackRelea
   }
 }
 
-/** A pack's release, built from its source in `packDir` (`root`: the repo holding it). */
+/** A pack's folder and its dependencies' (transitively) at a git tag, relative to the repo. */
+function packDirsAt(root: string, tag: string, rel: string): string[] {
+  const packsRel = dirname(dirname(rel));
+  const byId = new Map<string, string>();
+  for (const file of execFileSync('git', ['ls-tree', '-r', '--name-only', tag, '--', packsRel], {
+    cwd: root,
+    encoding: 'utf8',
+    maxBuffer: 1 << 30,
+  }).split('\n')) {
+    const dir = dirname(file);
+    // A pack lives at <packs>/<game>/<pack>/ and its ID is <game>-<pack>.
+    if (basename(file) === 'pack.yaml' && dirname(dirname(dir)) === packsRel)
+      byId.set(`${basename(dirname(dir))}-${basename(dir)}`, dir);
+  }
+  const dirs: string[] = [];
+  const visit = (dir: string) => {
+    if (dirs.includes(dir)) return;
+    dirs.push(dir);
+    const manifest = parse(
+      execFileSync('git', ['show', `${tag}:${dir}/pack.yaml`], { cwd: root, encoding: 'utf8' }),
+    ) as { dependencies?: Record<string, string> } | null;
+    for (const dep of Object.keys(manifest?.dependencies ?? {})) {
+      const depDir = byId.get(dep);
+      if (depDir) visit(depDir);
+    }
+  };
+  visit(rel);
+  return dirs;
+}
+
+/**
+ * A pack's release, built from its source in `packDir` (`root`: the repo holding it), as
+ * `pnpm build:packs` builds it: its rules expand the families of the packs beside it that it
+ * depends on. Throws on a problem rather than leave a document out.
+ */
 export function releaseFromSource(root: string, packDir: string): PackRelease {
-  const pack = loadPack(packDir, root, new SchemaValidator(), new Reporter());
-  if (!pack) throw new Error(`could not read ${relative(root, packDir)}`);
+  const packsDir = dirname(dirname(packDir));
+  const packDirs = readdirSync(packsDir, { withFileTypes: true })
+    .filter((game) => game.isDirectory())
+    .flatMap((game) =>
+      readdirSync(join(packsDir, game.name), { withFileTypes: true })
+        .filter((e) => e.isDirectory())
+        .map((e) => join(packsDir, game.name, e.name)),
+    )
+    .filter((dir) => existsSync(join(dir, 'pack.yaml')));
+  const cache = new YamlCache();
+  const reporter = new Reporter();
+  const pack = loadPack(
+    packDir,
+    root,
+    new SchemaValidator(),
+    reporter,
+    cache,
+    visibleFamilies(packDirs, cache),
+  );
+  if (!pack || reporter.errors.length > 0)
+    throw new Error(
+      `could not build ${relative(root, packDir)}: ${reporter.errors
+        .map((e) => `${e.file}: ${e.message}`)
+        .join('; ')}`,
+    );
   return buildRelease({
     manifest: pack.manifest,
     rules: pack.rules.map((r) => r.doc),
