@@ -32,7 +32,10 @@ function copies(ruleset: Ruleset, character: CharacterFile | undefined): Record<
   return out;
 }
 
-/** Pass the paused result's character for a choice step over copies (its options are instance IDs). */
+/**
+ * A step over copies names its options (instance IDs) by `needs.copies`; `character`, when given,
+ * names those the need doesn't carry.
+ */
 export function describeNeed(
   ruleset: Ruleset,
   text: Text,
@@ -47,7 +50,7 @@ export function describeNeed(
         action: needs.action,
         ...(needs.content ? { content: needs.content } : {}),
         ...(needs.choice ? { choice: needs.choice } : {}),
-        copies: copies(ruleset, options.character),
+        copies: { ...copies(ruleset, options.character), ...needs.copies },
         isContent: (id: string) => id in ruleset.content || id.includes(':'),
       };
       out.options = (needs.options ?? []).map((id) => ({ id, label: text.option(id, context) }));
@@ -67,7 +70,7 @@ export function describeNeed(
           action: needs.action,
           ...(needs.content ? { content: needs.content } : {}),
           ...(needs.choice ? { choice: needs.choice } : {}),
-          copies: copies(ruleset, options.character),
+          copies: { ...copies(ruleset, options.character), ...needs.copies },
           isContent: (id: string) => id in ruleset.content || id.includes(':'),
         };
         out.title = needs.choice ? text.choicePrompt(needs.choice) : text.stepPrompt(needs);

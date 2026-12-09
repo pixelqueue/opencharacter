@@ -1,8 +1,10 @@
 contentTypes:
   gem:
     carried: true
+    nameFrom: label
     state:
       glow: { type: integer, default: 0 }
+      label: { type: string, default: '' }
 
 actions:
   # Adds `count` copies (one or two) of the gem the app names.
@@ -20,3 +22,24 @@ actions:
           - type: addItem
             when: params.count >= 2
             entry: { item: "'gems.' + params.name" }
+
+  # Adds two rubies, the first labeled, then asks which to polish: the choice offers copies the
+  # run added, which the paused state's character doesn't hold, so the pause carries them.
+  - id: find-and-polish
+    params:
+      random: { type: boolean, default: false }
+    steps:
+      - id: add
+        kind: changes
+        changes:
+          - type: addItem
+            entry: { item: "'gems.ruby'", state: { label: "'Heart of the Mountain'" } }
+          - type: addItem
+            entry: { item: "'gems.ruby'" }
+      - id: polish
+        kind: choice
+        sheet: proposed
+        random: params.random
+        options: { copies: { type: gem } }
+        changes:
+          - { type: adjustState, entry: picked, key: glow, by: 1 }

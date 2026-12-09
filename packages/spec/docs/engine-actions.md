@@ -1109,7 +1109,12 @@ step recommends an option (above); over pending choices,
 `needs.choice` (above); over values, `needs.content`, the qualified ID of the content the action
 runs for (its `item`: the copy's item, the picked or granted content, an applied entry's
 source), absent when it runs for none, also on the step's random draws. The app names each
-value by `<content>.options.<value>.name` first ([i18n.md](i18n.md)). The app answers with one option; an option not offered
+value by `<content>.options.<value>.name` first ([i18n.md](i18n.md)). Over copies,
+`needs.copies` maps each offered instance ID to `{ item, templates?, name? }`: the copy's
+qualified item, its templates (saved, then kept) and its name from state (`nameFrom`), read from
+the sheet the step offers from, also on the step's random draws. A copy an earlier step of the
+run added is offered but isn't in the paused `state`'s character, so the app names copies from
+`needs.copies`, not from a character: `name`, else the item's name with each template applied. The app answers with one option; an option not offered
 (`#done` before `min` picks included) is `answer-mismatch`.
 
 **Pausing for an allocation.** `needs.allocate` (above). The app answers with `{ amounts }`; amounts

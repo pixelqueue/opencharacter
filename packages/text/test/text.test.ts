@@ -688,6 +688,71 @@ describe('FitD standard copies', () => {
   });
 });
 
+/** A small seeded dice function: the same faces for a seed on every run. */
+const seeded = (seed: number) => {
+  let s = seed;
+  const next = () => ((s = (s * 1103515245 + 12345) % 2147483648), s / 2147483648);
+  return (count: number, sides: number | 'F') =>
+    Array.from({ length: count }, () =>
+      sides === 'F' ? Math.floor(next() * 3) - 1 : 1 + Math.floor(next() * sides),
+    );
+};
+
+describe('copies a paused run added (#301)', () => {
+  const { ruleset, text } = load('awn/core');
+
+  it('names the gear a guided start rolled, with no character', () => {
+    const blank = {
+      specVersion: '0.1.0',
+      id: 'new',
+      packs: [],
+      creating: true,
+    } as unknown as CharacterDoc;
+    let found: ReturnType<typeof paused> | undefined;
+    for (let seed = 1; seed <= 300 && !found; seed++) {
+      const result = startAction(
+        ruleset,
+        blank,
+        {
+          action: { id: 'awn-core:create-character' },
+          // oxlint-disable-next-line unicorn/no-thenable
+          policy: { rules: [{ kind: 'choice', step: 'readyGear', then: 'pause' }] },
+        },
+        seeded(seed) as never,
+      );
+      if ('status' in result && result.status === 'paused') found = result;
+    }
+    const needs = found!.needs;
+    expect(needs.step).toBe('readyGear');
+    // The paused state holds the inputs, not the run's changes: the rolled gear isn't there.
+    expect((found!.state as { character: CharacterDoc }).character.inventory ?? []).toEqual([]);
+    const worded = describeNeed(ruleset, text, needs);
+    expect(worded.options.length).toBeGreaterThan(0);
+    for (const option of worded.options) {
+      expect(option.label).not.toBe(option.id);
+      expect(option.label).toBe(text.content(needs.copies![option.id]!.item));
+    }
+    expect(worded.title).toBe('Ready gear (over the Stowed limit)');
+  });
+
+  it('names a copy by its saved name, else its item with its templates', () => {
+    const worded = describeNeed(ruleset, text, {
+      kind: 'choice',
+      action: 'awn-core:create-character',
+      step: 'readyGear',
+      options: ['bag-1', 'torch-1'],
+      copies: {
+        'bag-1': { item: 'awn-core:gear.sleeping-bag', name: 'Old faithful' },
+        'torch-1': { item: 'awn-core:gear.torch' },
+      },
+    });
+    expect(worded.options).toEqual([
+      { id: 'bag-1', label: 'Old faithful' },
+      { id: 'torch-1', label: 'Torch' },
+    ]);
+  });
+});
+
 describe('codes never reach players bare', () => {
   const { ruleset, text } = load('fitd/scoundrel');
 
