@@ -62,10 +62,22 @@ function shown(ruleset: Ruleset, doc: CharacterDoc) {
     actions: groups
       .filter((g) => g.shown && g.actions)
       .flatMap((g) => g.actions!.map((i) => actions[i]?.action)),
+    offered: actions.map((a) => a.action),
   };
 }
 
 const ds = (id: string) => `draw-steel-heroes:${id}`;
+const dm = (id: string) => `draw-steel-monsters:${id}`;
+
+// The rows that build a hero's numbers: a monster's stat block sets these, so they add nothing.
+const buildRows = [
+  'characteristics.might.base',
+  'stamina.base',
+  'stamina.perLevel',
+  'stamina.bonus',
+  'size.base',
+  'speed.base',
+];
 
 describe('the party sheet', () => {
   const ruleset = rules(heroes);
@@ -96,6 +108,14 @@ describe('the party sheet', () => {
     const doc = { ...party, packs: [pin(heroes), pin(monsters)] };
     expect(shown(both, doc).groups).toEqual(['party', 'party-actions', 'party-sheet']);
   });
+
+  it('offers no test: it has no characteristics', () => {
+    expect(shown(ruleset, party).offered).not.toContain(ds('test'));
+    const both = rules(heroes, monsters);
+    const { offered } = shown(both, { ...party, packs: [pin(heroes), pin(monsters)] });
+    expect(offered).not.toContain(ds('test'));
+    expect(offered).not.toContain(dm('either-test'));
+  });
 });
 
 describe("a hero's sheet", () => {
@@ -114,9 +134,13 @@ describe("a hero's sheet", () => {
       expect(sheet.fields).toContain(ds(field));
     expect(sheet.fields).not.toContain(ds('heroTokens'));
   });
-});
 
-const dm = (id: string) => `draw-steel-monsters:${id}`;
+  it('shows the build rows behind its numbers and offers tests', () => {
+    const sheet = shown(ruleset, khorva);
+    for (const field of buildRows) expect(sheet.fields).toContain(ds(field));
+    expect(sheet.offered).toContain(ds('test'));
+  });
+});
 
 describe("the Director's sheet", () => {
   const ruleset = rules(heroes, monsters);
@@ -158,6 +182,12 @@ describe("the Director's sheet", () => {
     expect(values[ds('stamina.dead')]?.value).toBe(false);
   });
 
+  it('offers no test: it has no characteristics', () => {
+    const { offered } = shown(ruleset, director);
+    expect(offered).not.toContain(ds('test'));
+    expect(offered).not.toContain(dm('either-test'));
+  });
+
   it('holds its item in the director-sheet group', () => {
     const sheet = computeSheet(ruleset, director);
     const group = (sheet.groups as (Group & { items?: { activation: number }[] })[]).find(
@@ -186,5 +216,13 @@ describe("a monster's sheet", () => {
     expect(sheet.fields).toContain(ds('characteristics.might.score'));
     for (const field of ['surges.current', 'victories', 'characteristics.might.base'])
       expect(sheet.fields).not.toContain(ds(field));
+  });
+
+  it("shows its Stamina, size and speed without a hero's build rows, and offers tests", () => {
+    const sheet = shown(ruleset, monarch);
+    for (const field of ['stamina.max', 'size.value', 'speed'])
+      expect(sheet.fields).toContain(ds(field));
+    for (const field of buildRows) expect(sheet.fields).not.toContain(ds(field));
+    expect(sheet.offered).toEqual(expect.arrayContaining([ds('test'), dm('either-test')]));
   });
 });

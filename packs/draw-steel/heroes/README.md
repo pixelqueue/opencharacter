@@ -244,10 +244,11 @@ random draws, and every ability shares the `use-ability` action.
 - **Sheets that aren't creatures:** a sheet's item sets `sheet.creature` false (the party's, the
   Director's in the monsters pack). The sheet then shows none of a creature's groups (summary,
   characteristics, Stamina, movement, defenses, conditions, effects, abilities and their actions,
-  tests, treasures) and is never winded, dying or dead; it uses no abilities and takes no
-  respite. Hero resources (Surges, Victories, starting characteristics) show on a hero's sheet
-  only. `encounter` tags the combat actions that run the encounter rather than a creature's turn
-  (start combat, start a round, end combat).
+  tests, treasures) and is never winded, dying or dead; it uses no abilities, makes no tests and
+  takes no respite. Hero resources (Surges, Victories) and the build rows behind a hero's numbers
+  (starting characteristics, Stamina's base, per level and bonus, base size and speed) show on a
+  hero's sheet only. `encounter` tags the combat actions that run the encounter rather than a
+  creature's turn (start combat, start a round, end combat).
 - **Edges and banes against a creature:** an effect on the creature adds to these fields, and
   every ability used against it counts them (`power-target`), with the others: they add up, and
   the power roll caps and cancels them.

@@ -206,9 +206,10 @@ display:
     stamina.isWinded: { groups: [summary, stamina], priority: 2, showWhen: stamina.isWinded }
     stamina.dying: { groups: [summary, stamina], priority: 2, showWhen: stamina.dying }
     stamina.dead: { groups: [summary, stamina], priority: 2, showWhen: stamina.dead }
-    stamina.base: { groups: [stamina], priority: 3, visibility: background }
-    stamina.perLevel: { groups: [stamina], priority: 3, visibility: background }
-    stamina.bonus: { groups: [stamina], priority: 3, visibility: background }
+    stamina.base: { groups: [stamina], priority: 3, visibility: background, showWhen: sheet.hero }
+    stamina.perLevel:
+      { groups: [stamina], priority: 3, visibility: background, showWhen: sheet.hero }
+    stamina.bonus: { groups: [stamina], priority: 3, visibility: background, showWhen: sheet.hero }
     recoveries.current:
       groups: [summary, stamina]
       priority: 1
@@ -251,13 +252,18 @@ display:
     projectPoints: { groups: [resources], priority: 3 }
 
     size.value: { groups: [movement], priority: 0 }
-    size.base: { groups: [movement], priority: 3, visibility: background }
+    size.base: { groups: [movement], priority: 3, visibility: background, showWhen: sheet.hero }
     size.form: { hidden: true }
     speed.slowedMax: { hidden: true }
     'potency.resistBonus.{characteristic}': { hidden: true }
     size.rank: { hidden: true }
     speed: { groups: [summary, movement], priority: 0, unit: squares }
-    speed.base: { groups: [movement], priority: 2, visibility: background, unit: squares }
+    speed.base:
+      groups: [movement]
+      priority: 2
+      visibility: background
+      unit: squares
+      showWhen: sheet.hero
     stability: { groups: [summary, movement], priority: 1 }
     disengage: { groups: [movement], priority: 1, unit: squares }
     movement.types: { groups: [movement], priority: 1 }
