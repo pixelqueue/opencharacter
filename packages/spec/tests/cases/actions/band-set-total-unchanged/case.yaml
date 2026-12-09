@@ -1,0 +1,8 @@
+description: "A band set's `total` that leaves the roll as it was (an edge and a bane cancel) adds no item and no `bounded`: the items sum to `total`"
+specVersion: 0.1.0
+call: startAction
+packs:
+  - path: ../../../packs/test-power-rolls
+input:
+  action: { id: test-power-rolls:test }
+  situational: { test-power-rolls:edges: 1, test-power-rolls:banes: 1 }

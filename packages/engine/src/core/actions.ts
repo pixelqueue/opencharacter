@@ -169,6 +169,8 @@ export interface RollItem {
   steppedFrom?: number;
   /** Carried keyed effects that lost to a roll effect. */
   dropped?: { source: Source; value: number }[];
+  /** A band set's item: the roll tallies its `total` reads that aren't 0. */
+  tallies?: string[];
 }
 
 export interface LogEntry {
@@ -2630,7 +2632,7 @@ function rollStep(ctx: Ctx, frame: Frame, step: Step, path: string): void {
     kind: 'dice',
     by,
     ...(checkpoint ? { faces: consumed } : {}),
-    items: out,
+    items: [...out, ...bandItem(ctx, step.bands, result, total)],
     total: result.total as number,
     ...(result.total !== total ? { bounded: total } : {}),
     ...(result.band ? { band: result.band as string, bandSet: step.bands } : {}),
@@ -2795,6 +2797,40 @@ function rollThen(
 }
 
 /**
+ * A log entry's item for what the band set's `total` changed: the difference from `bounded`,
+ * sourced to the set, with the roll tallies its `total` reads that aren't 0. None when unchanged.
+ */
+function bandItem(
+  ctx: Ctx,
+  bands: string | undefined,
+  result: Record<string, unknown>,
+  bounded: number,
+): RollItem[] {
+  const total = result.total as number;
+  if (bands === undefined || total === bounded) return [];
+  const formula = ctx.ruleset.rules.bands[bands]?.total;
+  const tree = typeof formula === 'string' ? f.parse(formula) : undefined;
+  const read = new Set<string>();
+  const visit = (n: f.Node) => {
+    if (n.type === 'name' && n.path[0] === 'roll' && n.path[1] === 'tallies' && n.path[2])
+      read.add(n.path[2]);
+    f.children(n).forEach(visit);
+  };
+  if (tree?.ok) visit(tree.value);
+  const values = (result.tallies ?? {}) as Record<string, number>;
+  const tallies = [...read].filter((name) => (values[name] ?? 0) !== 0);
+  return [
+    {
+      kind: 'flat',
+      value: total - bounded,
+      source: { type: 'bandSet', id: bands },
+      tags: [],
+      ...(tallies.length ? { tallies } : {}),
+    },
+  ];
+}
+
+/**
  * A set's `total` is evaluated first and becomes the roll's total; its `value` is evaluated
  * once, bounded by the step's effects on the band value, before its bands, which read it as
  * `roll.value`.
@@ -2913,7 +2949,7 @@ function classifyAgain(ctx: Ctx, frame: Frame, step: Step, path: string, of: str
     kind: 'dice',
     by: 'engine',
     of: named,
-    items: result.items as RollItem[],
+    items: [...(result.items as RollItem[]), ...bandItem(ctx, step.bands, result, bounded)],
     total: result.total as number,
     ...(result.total !== bounded ? { bounded } : {}),
     ...(result.band ? { band: result.band as string, bandSet: step.bands } : {}),

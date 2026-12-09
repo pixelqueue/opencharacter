@@ -274,6 +274,7 @@
           "$ref": "#/$defs/outcome"
         },
         "items": {
+          "description": "Roll steps: the step result's items, then, when the band set's `total` changed the total, one flat item with the difference (`total` less `bounded`), sourced `{ type: bandSet, id }`. Without a bound, the items sum to `total`; a bound's change is in `bounds`.",
           "type": "array",
           "items": {
             "$ref": "../roll-item.schema.json"
@@ -313,7 +314,7 @@
           }
         },
         "bounded": {
-          "description": "Roll steps whose band set's `total` changed the total: the total before it, after bounds. `total` is the effective total.",
+          "description": "Roll steps whose band set's `total` changed the total: the total before it, after bounds. `total` is the effective total; the last item carries the difference.",
           "type": "number"
         },
         "summary": {
