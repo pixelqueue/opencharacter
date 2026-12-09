@@ -557,6 +557,37 @@
           },
           "additionalProperties": false
         },
+        "copies": {
+          "description": "Choice steps over copies, and their random draws: each offered copy by instance ID, as the run has it so far (a copy added earlier in the run included, which the paused `state` doesn't hold), so the app names it with no character: `name`, else the item's name with each template applied.",
+          "type": "object",
+          "propertyNames": {
+            "$ref": "../common.schema.json#/$defs/instanceId"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "required": ["item"],
+            "properties": {
+              "item": {
+                "description": "The copy's item, qualified.",
+                "$ref": "../common.schema.json#/$defs/qualifiedId"
+              },
+              "templates": {
+                "description": "The copy's templates in order, saved then kept; absent when none.",
+                "type": "array",
+                "items": {
+                  "$ref": "../common.schema.json#/$defs/qualifiedId"
+                },
+                "minItems": 1
+              },
+              "name": {
+                "description": "The copy's name from its state (`nameFrom`), as computeSheet's `copyNames`; absent when it has none.",
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false
+          }
+        },
         "allocate": {
           "description": "Allocation steps: what may be allocated. The app answers with `amounts`, a map of field ID to amount (fields left out get nothing).",
           "type": "object",
