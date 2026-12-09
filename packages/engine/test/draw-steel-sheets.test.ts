@@ -115,3 +115,76 @@ describe("a hero's sheet", () => {
     expect(sheet.fields).not.toContain(ds('heroTokens'));
   });
 });
+
+const dm = (id: string) => `draw-steel-monsters:${id}`;
+
+describe("the Director's sheet", () => {
+  const ruleset = rules(heroes, monsters);
+  const director = create(ruleset, [heroes, monsters], dm('create-director'));
+
+  it('shows Malice, the encounter it runs and its Malice groups, and none of a creature', () => {
+    const sheet = shown(ruleset, director);
+    expect(sheet.groups).toEqual([
+      'director',
+      'director-combat',
+      'malice-features',
+      'director-sheet',
+      'malice-actions',
+    ]);
+    expect(sheet.fields).toEqual([
+      ds('combat.active'),
+      dm('malice'),
+      dm('director.heroes'),
+      dm('director.victories'),
+    ]);
+    expect(sheet.actions).toEqual([ds('start-combat'), dm('gain-malice')]);
+  });
+
+  it('runs the round and the end of combat once combat starts', () => {
+    const fighting = {
+      ...director,
+      values: { ...director.values, [ds('combat.active')]: true },
+    } as CharacterDoc;
+    const sheet = shown(ruleset, fighting);
+    expect(sheet.fields).toContain(ds('combat.round'));
+    expect(sheet.actions).toEqual(expect.arrayContaining([ds('start-round'), ds('end-combat')]));
+    expect(sheet.actions).not.toContain(ds('start-turn'));
+  });
+
+  it('is never winded, dying or dead', () => {
+    const { values } = shown(ruleset, director);
+    expect(values[ds('stamina.isWinded')]?.value).toBe(false);
+    expect(values[ds('stamina.dying')]?.value).toBe(false);
+    expect(values[ds('stamina.dead')]?.value).toBe(false);
+  });
+
+  it('holds its item in the director-sheet group', () => {
+    const sheet = computeSheet(ruleset, director);
+    const group = (sheet.groups as (Group & { items?: { activation: number }[] })[]).find(
+      (g) => g.id === 'director-sheet',
+    );
+    expect(group?.shown).toBe(true);
+    expect(group?.items?.map((m) => sheet.activations[m.activation]?.item)).toEqual([
+      dm('directors.director'),
+    ]);
+  });
+});
+
+describe("a monster's sheet", () => {
+  const ruleset = rules(heroes, monsters);
+  const monarch = parse(
+    readFileSync(`${root}examples/characters/draw-steel-goblin-monarch.yaml`, 'utf8'),
+  ) as CharacterDoc;
+
+  it("shows a creature's groups and its stat block, without hero resources", () => {
+    const sheet = shown(ruleset, monarch);
+    for (const group of ['summary', 'characteristics', 'stamina', 'abilities', 'monster'])
+      expect(sheet.groups).toContain(group);
+    for (const group of ['resources', 'party', 'director'])
+      expect(sheet.groups).not.toContain(group);
+    expect(sheet.fields).toContain(ds('stamina.current'));
+    expect(sheet.fields).toContain(ds('characteristics.might.score'));
+    for (const field of ['surges.current', 'victories', 'characteristics.might.base'])
+      expect(sheet.fields).not.toContain(ds(field));
+  });
+});

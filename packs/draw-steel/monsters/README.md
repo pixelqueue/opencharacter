@@ -99,7 +99,9 @@ computeSheet(ruleset, made.character).values['draw-steel-heroes:stamina.max']?.v
 - **Free strikes:** `monster-free-strike` deals the stat block's free strike, typed as the
   signature ability; `minions` adds squad members striking together. The pack hides the heroes
   pack's weapon free strikes, which a monster would otherwise hold as standard copies.
-- **Malice:** the `director` start makes the Director's sheet, which holds Malice (gained at the
+- **Malice:** the `director` start makes the Director's sheet, which isn't a creature
+  (`sheet.creature` false): it shows Malice, the encounter it runs (start combat, start a round,
+  end combat) and its Malice features and actions only. It holds Malice (gained at the
   start of combat and of each round from its heroes and Victories, lost when combat ends), the
   basic Malice features and the group features in play (`use-malice`). Monsters link it
   (`director`): an ability's Malice cost and its "N Malice" option (`malice`) are paid from it,
