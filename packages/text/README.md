@@ -33,7 +33,7 @@ const text = createText({
 const sheet = computeSheet(loaded.ruleset, character);
 text.choicePrompt(sheet.choices[0]); // 'Choose two wizard skills'
 text.headline(sheet, character); // 'Level 3 Hill dwarf Wizard'
-describeNeed(loaded.ruleset, text, paused.needs, { character }); // { title, options, fields, … }
+describeNeed(loaded.ruleset, text, paused.needs); // { title, options, fields, … }
 ```
 
 `character` is a character file and `paused` a paused `startAction` or `continueAction` result.
@@ -43,8 +43,9 @@ describeNeed(loaded.ruleset, text, paused.needs, { character }); // { title, opt
 - `createText(options)`: the text bundle for the given languages (the first that has a key wins):
   names and descriptions of fields, content, actions and their parameters (those content adds
   too), choice prompts and options, issues, roll summaries, headlines and blocks.
-- `describeNeed(ruleset, text, needs, context)`: one call per pause of an action, the text for
-  each thing it asks of the player.
+- `describeNeed(ruleset, text, needs, context?)`: one call per pause of an action, the text for
+  each thing it asks of the player. A step over copies is named from `needs.copies`;
+  `context.character` names only copies a need doesn't carry.
 - `keys`: the key builders, for apps with their own formatter.
 - `blockArgument`, `headlineArgument`, `messageArguments`: the ICU arguments of a block,
   headline or message.

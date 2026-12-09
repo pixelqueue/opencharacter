@@ -274,11 +274,14 @@ import { describeNeed } from '@opencharacter/text';
 
 const result = startAction(ruleset, character, input);
 if (result.status === 'paused') {
-  const { title, options, fields, dice, targets } = describeNeed(ruleset, text, result.needs, {
-    character, // names the options of a step over copies
-  });
+  const { title, options, fields, dice, targets } = describeNeed(ruleset, text, result.needs);
 }
 ```
+
+A step over copies offers instance IDs. The pause carries each copy in `needs.copies` (its item,
+templates and saved name), so `describeNeed` names a copy added earlier in the same run, which
+the paused `state` doesn't hold yet: awn-core's "Ready gear (over the Stowed limit)" reads
+"Sleeping bag", "Torch". Pass `{ character }` only to name copies a need doesn't carry.
 
 | `needs.kind` | `title`                                                                | Also                                            |
 | ------------ | ---------------------------------------------------------------------- | ----------------------------------------------- |

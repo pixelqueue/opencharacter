@@ -252,12 +252,19 @@ The 5E long rest asks which class regains a hit die, and offers instance IDs:
   "step": "hitDice",
   "kind": "choice",
   "options": ["fighter", "barbarian", "#done"],
-  "recommended": "fighter"
+  "recommended": "fighter",
+  "copies": {
+    "fighter": { "item": "5e-srd-5.1:classes.fighter" },
+    "barbarian": { "item": "5e-srd-5.1:classes.barbarian" }
+  }
 }
 ```
 
 A choice like this may ask again, once per pick, with the same `step`; each pick is its own
-log entry with an `index`. `#done` stops early. Name a copy option by its item's name, a
+log entry with an `index`. `#done` stops early. Name a copy option from `needs.copies`: its
+`name` when present, else its item's name with its `templates` applied. The paused `state`
+doesn't hold the run's changes yet, so a copy an earlier step added (gear a start just rolled)
+is only there; `describeNeed` reads it. Name a
 content option (a qualified content ID) by that item's name, and `#done` by the spec's
 `actions.options.done.name`.
 
