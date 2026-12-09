@@ -76,9 +76,11 @@ resultBands:
     - { id: failure, when: 'true' }
 
 actions:
-  # A test: a power roll with a characteristic, +2 with a skill the hero has.
+  # A test: a power roll with a characteristic, +2 with a skill the hero has. A sheet that isn't a
+  # creature (the party's, the Director's) has no characteristics and makes none.
   - id: test
     tags: [power-roll.test]
+    available: sheet.creature
     params:
       characteristic: { type: enum, values: [might, agility, reason, intuition, presence] }
       skill: { type: id, of: skill, optional: true }

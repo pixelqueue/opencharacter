@@ -101,14 +101,14 @@ computeSheet(ruleset, made.character).values['draw-steel-heroes:stamina.max']?.v
   pack's weapon free strikes, which a monster would otherwise hold as standard copies.
 - **Malice:** the `director` start makes the Director's sheet, which isn't a creature
   (`sheet.creature` false): it shows Malice, the encounter it runs (start combat, start a round,
-  end combat) and its Malice features and actions only. It holds Malice (gained at the
-  start of combat and of each round from its heroes and Victories, lost when combat ends), the
-  basic Malice features and the group features in play (`use-malice`). Monsters link it
-  (`director`): an ability's Malice cost and its "N Malice" option (`malice`) are paid from it,
-  and an ability the pool can't cover isn't offered. A Malice feature that is an ability
-  (Blood In Their Eyes) names it (`ability`): each monster with the feature's keyword holds it
-  (a minion doesn't when the book bars minions: `malice-feature.no-minion`) and pays for it from
-  the pool. A stat block's `maliceFrom` adds keywords whose features it holds (Grilp's goblin
+  end combat) and its Malice features and actions only, and makes no tests. It holds Malice
+  (gained at the start of combat and of each round from its heroes and Victories, lost when
+  combat ends), the basic Malice features and the group features in play (`use-malice`).
+  Monsters link it (`director`): an ability's Malice cost and its "N Malice" option (`malice`)
+  are paid from it, and an ability the pool can't cover isn't offered. A Malice feature that is an
+  ability (Blood In Their Eyes) names it (`ability`): each monster with the feature's keyword
+  holds it (a minion doesn't when the book bars minions: `malice-feature.no-minion`) and pays for
+  it from the pool. A stat block's `maliceFrom` adds keywords whose features it holds (Grilp's goblin
   ones), or the tag of a feature only it holds (the omen dragon's Black Skies, Ajax's Draw Steel).
 - **Villain actions:** each is offered once per encounter, and only while no villain action was
   used this round on the Director's sheet.
