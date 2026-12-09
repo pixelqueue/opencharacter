@@ -1,5 +1,11 @@
 # @opencharacter/orc-2e
 
+## 0.4.1
+
+### Patch Changes
+
+- fc09bfa: A cleric's or oracle's domains have a "Domains" display group beside the class features, instead of an app's fallback section (#295).
+
 ## 0.4.0
 
 ### Minor Changes

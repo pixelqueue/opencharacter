@@ -1,5 +1,27 @@
 # @opencharacter/text
 
+## 0.4.1
+
+### Patch Changes
+
+- bfc48e1: Depends on @formatjs/icu-messageformat-parser 3.5.23.
+- 85bb4cf: Depends on intl-messageformat 12.1.5.
+- 96965b6: Depends on intl-messageformat 12.2.1.
+- 5a560a8: A tag the item's pack doesn't name, such as a core's keyword on an add-on's ability, is named by the pack that declares it instead of showing its raw ID: through the item pack's dependencies first, given `scopes` (`ruleset.packs`), then any other pack (#281).
+- d764447: `describeNeed` names a step over copies from `needs.copies`, so gear a start just rolled reads "Sleeping bag" instead of its instance ID, with no character passed. `context.character` still names copies a need doesn't carry (#301).
+- 79781c3: `text.rollPart(item)` words one roll item with its sign ("2d10", "+5", "-1d4"), and a band set's item with the tallies behind it, named in the set's pack by `tallies.<name>.part`, else `tallies.<name>.name`: "+2 (edge)" (#300).
+- Updated dependencies [418f1ea]
+- Updated dependencies [2c91d57]
+- Updated dependencies [f399710]
+- Updated dependencies [f754196]
+- Updated dependencies [5a560a8]
+- Updated dependencies [d764447]
+- Updated dependencies [79781c3]
+- Updated dependencies [fb52eed]
+- Updated dependencies [fc09bfa]
+- Updated dependencies [5e4b283]
+  - @opencharacter/spec@0.4.1
+
 ## 0.4.0
 
 ### Minor Changes

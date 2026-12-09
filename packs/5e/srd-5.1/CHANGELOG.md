@@ -1,5 +1,11 @@
 # @opencharacter/5e-srd-5.1
 
+## 0.4.1
+
+### Patch Changes
+
+- fc09bfa: Metamagic options and Hunter tactics have display groups of their own ("Metamagic", "Hunter tactics"), shown while the class choice applies, instead of an app's fallback section (#295).
+
 ## 0.4.0
 
 ### Minor Changes

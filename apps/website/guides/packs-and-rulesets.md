@@ -231,7 +231,7 @@ A character file pins the **exact versions** of the packs it uses, in load order
 
 ```yaml
 packs:
-  - { id: 5e-srd-5.1, version: 0.4.0 }
+  - { id: 5e-srd-5.1, version: 0.4.1 }
   - { id: my-table-homebrew, version: 2.3.0 }
 ```
 

@@ -205,7 +205,7 @@ describe('5E', () => {
     const wizard: CharacterDoc = {
       specVersion: '0.1.0',
       id: 'wizard',
-      packs: [{ id: '5e-srd-5.1', version: '0.4.0' }],
+      packs: [{ id: '5e-srd-5.1', version: '0.4.1' }],
       inventory: [],
       features: [{ id: 'class', item: '5e-srd-5.1:classes.wizard', state: { level: 2 } }],
     };
@@ -222,7 +222,7 @@ describe('5E', () => {
     const twoRaces: CharacterDoc = {
       specVersion: '0.1.0',
       id: 'two-races',
-      packs: [{ id: '5e-srd-5.1', version: '0.4.0' }],
+      packs: [{ id: '5e-srd-5.1', version: '0.4.1' }],
       features: [
         { id: 'race1', item: '5e-srd-5.1:races.elf' },
         { id: 'race2', item: '5e-srd-5.1:races.dwarf' },
@@ -284,7 +284,7 @@ describe('5E', () => {
     const blank: CharacterDoc = {
       specVersion: '0.1.0',
       id: 'new',
-      packs: [{ id: '5e-srd-5.1', version: '0.4.0' }],
+      packs: [{ id: '5e-srd-5.1', version: '0.4.1' }],
       creating: true,
     };
     let result = paused(
@@ -506,7 +506,7 @@ describe('orc-2e', () => {
     const sheet = computeSheet(ruleset, {
       specVersion: '0.1.0',
       id: 'urchin',
-      packs: [{ id: 'orc-2e', version: '0.4.0' }],
+      packs: [{ id: 'orc-2e', version: '0.4.1' }],
       values: { 'orc-2e:skills.lore.custom1.subject': 'Absalom' },
       features: [{ id: 'background', item: 'orc-2e:backgrounds.street-urchin' }],
     });
