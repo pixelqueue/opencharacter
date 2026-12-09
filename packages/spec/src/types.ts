@@ -1051,7 +1051,8 @@ export type Source = {
     | 'situational'
     | 'rules'
     | 'step'
-    | 'app';
+    | 'app'
+    | 'bandSet';
   id?: string;
   entry?: InstanceId;
   effect?: string;
@@ -1817,6 +1818,7 @@ export type LogEntry = {
   participant?: Participant;
   /** Handoffs: the outcome the app answered with. */
   outcome?: Outcome;
+  /** Roll steps: the step result's items, then, when the band set's `total` changed the total, one flat item with the difference (`total` less `bounded`), sourced `{ type: bandSet, id }`. Without a bound, the items sum to `total`; a bound's change is in `bounds`. */
   items?: RollItem[];
   total?: number;
   band?: string;
@@ -1830,7 +1832,7 @@ export type LogEntry = {
     op: 'atLeast' | 'atMost';
     value: number;
   }[];
-  /** Roll steps whose band set's `total` changed the total: the total before it, after bounds. `total` is the effective total. */
+  /** Roll steps whose band set's `total` changed the total: the total before it, after bounds. `total` is the effective total; the last item carries the difference. */
   bounded?: number;
   /** Roll steps, a dice-less roll step's entry included: the roll's summary, worked out before the roll, so it matches what a pause for it showed. */
   summary?: RollSummary;
@@ -3044,6 +3046,8 @@ export type RollItem = {
   sign?: 1 | -1;
   /** On the first item of a part a `set` roll effect replaced, whose `source` is the effect's (or the field its value names): the part's items as built before, unrolled. Absent otherwise. */
   replaces?: RollItem[];
+  /** On the item a band set's `total` adds to a roll's log entry (source `{ type: bandSet, id }`): the roll tallies that `total` reads whose value isn't 0, in the order it reads them (`[edges]`). Absent when none. */
+  tallies?: string[];
   /** dice: the die's sides before `stepDie` roll modifiers changed them; `sides` is the new size. Absent when unchanged. */
   steppedFrom?: number;
 };
@@ -3116,7 +3120,7 @@ export type RulesDocument = {
   templateFields?: Record<string, ValueDecl>;
   settings?: Settings;
   situational?: SituationalChoice[];
-  /** Roll tallies: named integer counters on a roll that effects add to without changing its total. Roll steps expose them as `steps.<id>.tallies.<name>`, result bands as `roll.tallies.<name>`. Text: `tallies.<name>.name` (optional). */
+  /** Roll tallies: named integer counters on a roll that effects add to without changing its total. Roll steps expose them as `steps.<id>.tallies.<name>`, result bands as `roll.tallies.<name>`. Text: `tallies.<name>.name`, and `tallies.<name>.part` for a tally behind a band set's roll item (both optional). */
   rollTallies?: Name[];
   /** Named sets of result bands, e.g. FitD's 1–3 / 4–5 / 6 / critical. Bands are checked in order; the first whose `when` is true wins. Formulas see the roll as `roll` (`roll.total`, `roll.faces`, `roll.kept`) and the running action's `flags`, `params` and `steps` (provisional). A set is a list of bands, or `{ total?, value?, bands }`: `total` gives the roll's effective total, evaluated first; `value` is evaluated once per classification, before the bands, which read it as `roll.value`. */
   resultBands?: Record<

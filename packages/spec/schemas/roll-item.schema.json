@@ -91,6 +91,14 @@
       },
       "minItems": 1
     },
+    "tallies": {
+      "description": "On the item a band set's `total` adds to a roll's log entry (source `{ type: bandSet, id }`): the roll tallies that `total` reads whose value isn't 0, in the order it reads them (`[edges]`). Absent when none.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
     "steppedFrom": {
       "description": "dice: the die's sides before `stepDie` roll modifiers changed them; `sides` is the new size. Absent when unchanged.",
       "type": "integer",

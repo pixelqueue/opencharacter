@@ -1,0 +1,17 @@
+# 7 + 4 + 2 = 13; the edge and the bane cancel: 13, tier 2, and the items are the roll's own.
+status: finished
+outcome:
+  result: tier2
+  data: { total: 13, bounded: 13, tier: 2 }
+log:
+  - step: roll
+    kind: dice
+    by: engine
+    faces: [7, 4]
+    total: 13
+    bounded: null
+    band: tier2
+    bandValue: 2
+    items:
+      - { kind: dice, count: 2, sides: 10, value: 11 }
+      - { kind: flat, value: 2, source: { type: field, id: test-power-rolls:might } }

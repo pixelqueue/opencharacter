@@ -2,7 +2,7 @@
 // to any language the bundle holds.
 
 import { IntlMessageFormat } from 'intl-messageformat';
-import type { EngineError, RollSummary, RulesIssue } from '@opencharacter/spec';
+import type { EngineError, RollItem, RollSummary, RulesIssue } from '@opencharacter/spec';
 import {
   blockArgument,
   headlineArgument,
@@ -254,6 +254,12 @@ export interface Text {
   dice(items: readonly DiceLike[], repeat?: Repeat): string;
   /** The whole roll: the dice, then the flat items' sum, "2d10 + 25"; `repeat` as for `dice`. */
   roll(items: readonly DiceLike[], repeat?: Repeat): string;
+  /**
+   * One roll item as a part of the roll: "2d10", "-1d4", "+5", "-2". A band set's item (a roll's
+   * log entry, last) names the tallies behind it in its set's pack (`tallies.<name>.part`, else
+   * `tallies.<name>.name`, else the name): "+2 (edge)".
+   */
+  rollPart(item: RollItem): string;
   value(type: string, name: string, value: string, of?: 'fields' | 'state'): string;
   /**
    * A state key's name: the item's own (`<item>.state.<key>.name`), else its type's. `type`
@@ -935,6 +941,29 @@ export function createText(options: TextOptions): Text {
     },
     dice: (items, repeat) => diceText(items, specMessage, repeat),
     roll: (items, repeat) => diceText(items, specMessage, repeat, numberText),
+    rollPart(item) {
+      if (item.kind === 'dice') return diceText([item], specMessage);
+      const n = item.value ?? 0;
+      const size = numberText(Math.abs(n));
+      const signed =
+        specMessage(n < 0 ? 'dice.part.minus' : 'dice.part.plus', { value: size }) ??
+        `${n < 0 ? '-' : '+'}${size}`;
+      const { id } = item.source;
+      if (item.source.type !== 'bandSet' || id === undefined || !item.tallies?.length)
+        return signed;
+      const [pack] = split(id);
+      const tallies = new Intl.ListFormat(locale, { type: 'conjunction' }).format(
+        item.tallies.map(
+          (name) =>
+            lookup({ pack, key: `tallies.${name}.part` }) ??
+            lookup({ pack, key: `tallies.${name}.name` }) ??
+            name,
+        ),
+      );
+      return (
+        specMessage('dice.part.tallies', { value: signed, tallies }) ?? `${signed} (${tallies})`
+      );
+    },
     value,
     contentBlock,
     headline,
