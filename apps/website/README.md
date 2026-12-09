@@ -63,10 +63,17 @@ color, which is blended so it meets WCAG AA contrast.
 
 ## Deploying
 
-`.github/workflows/pages.yml` builds the site and deploys it to GitHub Pages. It runs only when
-started by hand (Actions → Website → Run workflow), so pushing to `main` publishes nothing.
-It needs Pages enabled with **GitHub Actions** as the source (repository settings →
-Pages).
+`.github/workflows/pages.yml` builds the site and deploys it to GitHub Pages. It runs in two
+ways:
+
+- **After a release.** The release workflow (`release.yml`) calls it once a run has published
+  packages to npm, so the site always matches what's on npm. A push to `main` that publishes
+  nothing (a "Version Packages" pull request opened or updated) deploys nothing, so unreleased
+  work never goes live.
+- **By hand**: Actions → Website → Run workflow, to redeploy without a release.
+
+It needs Pages enabled with **GitHub Actions** as the source (repository settings → Pages). The
+`github-pages` environment only takes deployments from `main`; both ways run there.
 
 ## License
 

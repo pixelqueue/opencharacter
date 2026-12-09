@@ -84,7 +84,9 @@ Each engine library (the TypeScript reference engine and community ports) has it
    engine, text and spec modules, the packs' releases and text, the bundle) comes from
    `pnpm build`, which `pnpm release` runs; each published package's `prepack` refuses to pack
    without it, so packing a package on its own needs `pnpm build` first. Merge the "Version
-   Packages" pull request only once every CI check on it has passed.
+   Packages" pull request only once every CI check on it has passed. When that run published
+   something, it then deploys the website (`.github/workflows/pages.yml`), so the site always
+   matches npm.
 
 ### A new package on npm
 
