@@ -46,6 +46,14 @@ describe('pnpm validate', () => {
     expect(ungrouped).toEqual([]);
   }, 90_000);
 
+  it('lists every content type a character holds in a content display group', () => {
+    const { reporter } = validateRepo(repoRoot);
+    const unlisted = reporter.warnings
+      .filter((w) => w.message.includes('in no content display group'))
+      .map((w) => `${w.file}: ${w.message}`);
+    expect(unlisted).toEqual([]);
+  }, 90_000);
+
   describe('on a broken pack', () => {
     const { reporter } = validateRepo(broken, {
       packs: `${broken}/packs`,
